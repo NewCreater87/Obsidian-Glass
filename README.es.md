@@ -274,3 +274,13 @@ UI:CreateWindow({
 ## Estado
 
 Versión beta. Si encuentras un error, abre un *Issue* con el mensaje de consola y una captura.
+
+## Novedades (nueva actualización):
+
+• Degradados de 3 colores
+• Fondo con degradado y ángulo ajustable
+• Control global del ángulo de los degradados (0–360°)
+• Temas nuevos: Venom, Cyberpunk, Toxic, Aurora y Sangre
+• Sliders de transparencia para tarjetas y bordes de cristal
+• Nivel de desenfoque ajustable
+• Copiar, importar y restablecer tu configuración de estilo
