@@ -230,3 +230,13 @@ UI:CreateWindow({
 ## Status
 
 Beta. If you find a bug, open an *Issue* with the console message and a screenshot.
+
+## Features (new update):
+
+• 3-color gradients
+• Gradient background with adjustable angle
+• Global gradient angle control (0–360°)
+• New themes: Venom, Cyberpunk, Toxic, Aurora and Sangre
+• Card and glass border transparency sliders
+• Adjustable blur level
+• Copy, import and reset your style settings
