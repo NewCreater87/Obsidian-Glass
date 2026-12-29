@@ -28,8 +28,8 @@ local function iconId(v)
 end
 
 local rgb = Color3.fromRGB
-local function theme(bg, card, a, b)
-	return { Bg = bg, Card = card, Accent = a, Accent2 = b, Text = rgb(244, 245, 250), Sub = rgb(146, 150, 165) }
+local function theme(bg, card, a, b, mid, bg2)
+	return { Bg = bg, Bg2 = bg2 or bg:Lerp(card, 0.5), Card = card, Accent = a, AccentMid = mid or a:Lerp(b, 0.5), Accent2 = b, Text = rgb(244, 245, 250), Sub = rgb(146, 150, 165) }
 end
 Library.Themes = {
 	Obsidiana = theme(rgb(7, 7, 9), rgb(32, 32, 36), rgb(228, 228, 232), rgb(128, 128, 136)),
@@ -42,6 +42,11 @@ Library.Themes = {
 	Sakura = theme(rgb(13, 6, 10), rgb(46, 28, 40), rgb(255, 135, 185), rgb(255, 200, 225)),
 	Lava = theme(rgb(11, 4, 1), rgb(44, 24, 14), rgb(255, 95, 20), rgb(255, 205, 40)),
 	Mono = theme(rgb(0, 0, 0), rgb(30, 30, 30), rgb(235, 235, 235), rgb(120, 120, 120)),
+	Venom = theme(rgb(10, 3, 12), rgb(38, 18, 40), rgb(255, 45, 190), rgb(200, 20, 60), rgb(150, 30, 140), rgb(34, 5, 24)),
+	Cyberpunk = theme(rgb(8, 5, 18), rgb(30, 24, 52), rgb(0, 235, 255), rgb(255, 40, 170), rgb(150, 90, 255), rgb(28, 8, 38)),
+	Toxic = theme(rgb(4, 9, 3), rgb(24, 38, 18), rgb(170, 255, 0), rgb(0, 220, 120), rgb(90, 240, 40), rgb(12, 28, 6)),
+	Aurora = theme(rgb(3, 7, 16), rgb(18, 30, 48), rgb(60, 255, 190), rgb(170, 110, 255), rgb(60, 180, 255), rgb(16, 10, 36)),
+	Sangre = theme(rgb(9, 1, 2), rgb(40, 12, 16), rgb(255, 40, 40), rgb(120, 0, 20), rgb(200, 10, 35), rgb(32, 2, 6)),
 }
 
 local function new(class, props, children)
@@ -56,6 +61,11 @@ local function new(class, props, children)
 	return o
 end
 local function corner(r) return new("UICorner", { CornerRadius = UDim.new(0, r) }) end
+
+local function accentSequence(T)
+	return ColorSequence.new({ ColorSequenceKeypoint.new(0, T.Accent), ColorSequenceKeypoint.new(0.5, T.AccentMid),
+		ColorSequenceKeypoint.new(1, T.Accent2) })
+end
 
 local function softGlow(parent, color, strength)
 	local f = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = color, Parent = parent })
@@ -74,7 +84,8 @@ function Library:Loading(o)
 	local duration = o.Duration or 3
 	local gui = new("ScreenGui", { Name = "ObsidianUILoading", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 60,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = Players.LocalPlayer:WaitForChild("PlayerGui") })
-	local back = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = T.Bg, Active = true, Parent = gui })
+	local back = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), Active = true, Parent = gui }, {
+		new("UIGradient", { Color = ColorSequence.new(T.Bg, T.Bg2), Rotation = 90 }) })
 	gui.ScreenInsets = Enum.ScreenInsets.None
 	gui.ClipToDeviceSafeArea = false
 	local glows = {}
@@ -87,7 +98,7 @@ function Library:Loading(o)
 		BackgroundTransparency = 1, Parent = back })
 	local zoom = new("UIScale", { Scale = fit * 0.8, Parent = center })
 	local function gradient(p, rot)
-		return new("UIGradient", { Color = ColorSequence.new(T.Accent, T.Accent2), Rotation = rot or 0, Parent = p })
+		return new("UIGradient", { Color = accentSequence(T), Rotation = ((rot or 0) + (o.GradientAngle or 0)) % 360, Parent = p })
 	end
 	local function dot(parent, size, color)
 		return new("Frame", { Size = UDim2.fromOffset(size, size), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = color, Parent = parent }, { corner(999) })
@@ -165,7 +176,8 @@ function Library:Loading(o)
 
 	local title = text(168, 34, o.Title or "ObsidianUI", 28, Color3.new(1, 1, 1), Enum.Font.Ubuntu)
 	local shine = new("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, T.Accent),
-		ColorSequenceKeypoint.new(0.5, Color3.new(1, 1, 1)), ColorSequenceKeypoint.new(1, T.Accent2) }), Parent = title })
+		ColorSequenceKeypoint.new(0.35, T.AccentMid), ColorSequenceKeypoint.new(0.5, Color3.new(1, 1, 1)),
+		ColorSequenceKeypoint.new(1, T.Accent2) }), Parent = title })
 	text(204, 18, o.Subtitle or "black liquid glass", 13, T.Sub, Enum.Font.Ubuntu)
 	local track = new("Frame", { Size = UDim2.fromOffset(240, 6), Position = UDim2.new(0.5, -120, 0, 244), BackgroundColor3 = T.Card, Parent = center }, { corner(999) })
 	local fill = new("Frame", { Size = UDim2.new(), BackgroundColor3 = Color3.new(1, 1, 1), Parent = track }, { corner(999) })
@@ -302,9 +314,14 @@ function Library:CreateWindow(cfg)
 			Theme = cfg.Theme or "Obsidiana", Transparency = 0.22, Radius = 32, Speed = 1,
 			Scale = 1, Background = "Resplandor", Fullscreen = UIS.TouchEnabled, Border = "Flujo", BorderWidth = 1.6,
 			Blur = true, HUD = not UIS.TouchEnabled, Sounds = true, LoadingScreen = cfg.Loading ~= false, Font = "Ubuntu", Glow = true, NotifyPosition = "Abajo derecha",
+			GradientAngle = 0, BgAngle = 90, CardTransparency = 0.42, StrokeTransparency = 0.82, BlurSize = 20,
 		},
 	}
 	local S = W.Settings
+	local defaults = table.clone(S)
+	local strokes, cards = {}, {}
+	local limits = { Transparency = { 0, 0.6 }, Radius = { 8, 40 }, Speed = { 0.4, 2.5 }, Scale = { 0.6, 1.3 }, BorderWidth = { 0, 5 },
+		GradientAngle = { 0, 360 }, BgAngle = { 0, 360 }, CardTransparency = { 0, 0.8 }, StrokeTransparency = { 0, 1 }, BlurSize = { 0, 30 } }
 	local T = table.clone(Library.Themes[S.Theme] or Library.Themes.Obsidiana)
 	local painted, grads, texts, corners, conns = {}, {}, {}, {}, {}
 
@@ -327,15 +344,19 @@ function Library:CreateWindow(cfg)
 		o[prop] = T[key]
 	end
 	local function accentGradient(parent, rotation)
-		local g = new("UIGradient", { Color = ColorSequence.new(T.Accent, T.Accent2), Rotation = rotation or 0, Parent = parent })
-		grads[g] = true
+		local base = rotation or 0
+		local g = new("UIGradient", { Color = accentSequence(T), Rotation = (base + S.GradientAngle) % 360, Parent = parent })
+		grads[g] = base
+		g.Destroying:Once(function() grads[g] = nil end)
 		return g
 	end
 	local function repaint()
 		for o, list in pairs(painted) do
 			for prop, key in pairs(list) do tween(o, 0.35, { [prop] = T[key] }) end
 		end
-		for g in pairs(grads) do g.Color = ColorSequence.new(T.Accent, T.Accent2) end
+		local sequence = accentSequence(T)
+		for g in pairs(grads) do g.Color = sequence end
+		if W.Recolor then W.Recolor() end
 	end
 	local function round(o, offset)
 		local c = corner(math.max(S.Radius + (offset or 0), 0))
@@ -354,12 +375,20 @@ function Library:CreateWindow(cfg)
 		table.insert(texts, l)
 		return l
 	end
+	local function strokeAlpha(base)
+		local v = S.StrokeTransparency
+		if v <= 0.82 then return base * v / 0.82 end
+		return base + (1 - base) * math.min((v - 0.82) / 0.18, 1)
+	end
 	local function glassStroke(o, alpha)
-		return new("UIStroke", {
-			Color = Color3.new(1, 1, 1), Transparency = alpha or 0.82, Thickness = 1,
+		local stroke = new("UIStroke", {
+			Color = Color3.new(1, 1, 1), Transparency = strokeAlpha(alpha or 0.82), Thickness = 1,
 			ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = o,
 		}, { new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0.75), NumberSequenceKeypoint.new(1, 0.35) }) }) })
+		strokes[stroke] = alpha or 0.82
+		stroke.Destroying:Once(function() strokes[stroke] = nil end)
+		return stroke
 	end
 	local function image(parent, id, size, pos, key)
 		local i = new("ImageLabel", { BackgroundTransparency = 1, Image = iconId(id), Size = UDim2.fromOffset(size, size),
@@ -430,7 +459,8 @@ function Library:CreateWindow(cfg)
 
 	-- Fondo animado
 	local fx = new("Frame", { ClipsDescendants = true, Size = UDim2.fromScale(1, 1), BackgroundTransparency = S.Transparency, Parent = root })
-	paint(fx, "BackgroundColor3", "Bg")
+	fx.BackgroundColor3 = Color3.new(1, 1, 1)
+	local bgGradient = new("UIGradient", { Color = ColorSequence.new(T.Bg, T.Bg2), Rotation = S.BgAngle, Parent = fx })
 	local fxCorner = round(fx)
 	local layer = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = fx })
 	local sheen = new("Frame", { Size = UDim2.new(1, 0, 0.55, 0), BackgroundColor3 = Color3.new(1, 1, 1), Parent = fx }, {
@@ -631,7 +661,7 @@ function Library:CreateWindow(cfg)
 				end
 			end)
 		end
-		tween(blur, 0.3, { Size = (state and S.Blur) and 20 or 0 })
+		tween(blur, 0.3, { Size = (state and S.Blur) and S.BlurSize or 0 })
 	end
 	function W:Destroy()
 		for _, c in ipairs(conns) do c:Disconnect() end
@@ -776,9 +806,10 @@ function Library:CreateWindow(cfg)
 		local count = 0
 		local function card(c, height)
 			count = count + 1
-			local f = new("Frame", { Size = UDim2.new(1, 0, 0, height), BackgroundTransparency = 0.42,
+			local f = new("Frame", { Size = UDim2.new(1, 0, 0, height), BackgroundTransparency = S.CardTransparency,
 				ClipsDescendants = true, LayoutOrder = count, Parent = page })
 			paint(f, "BackgroundColor3", "Card")
+			cards[f] = true
 			round(f, -8)
 			glassStroke(f)
 			f:SetAttribute("Search", string.lower((c.Title or "") .. " " .. (c.Desc or "")))
@@ -788,8 +819,8 @@ function Library:CreateWindow(cfg)
 				label({ Position = UDim2.fromOffset(14, 28), Size = UDim2.new(1, -200, 0, 14), Text = c.Desc, TextSize = 12, Parent = f }, "Sub")
 			end
 			local hit = new("TextButton", { Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, height), Parent = f })
-			hit.MouseEnter:Connect(function() tween(f, 0.2, { BackgroundTransparency = 0.25 }) end)
-			hit.MouseLeave:Connect(function() tween(f, 0.3, { BackgroundTransparency = 0.42 }) end)
+			hit.MouseEnter:Connect(function() tween(f, 0.2, { BackgroundTransparency = math.max(S.CardTransparency - 0.17, 0) }) end)
+			hit.MouseLeave:Connect(function() tween(f, 0.3, { BackgroundTransparency = S.CardTransparency }) end)
 			return f, hit
 		end
 		local function element(c, value, apply)
@@ -1157,7 +1188,17 @@ function Library:CreateWindow(cfg)
 		elseif key == "Scale" and open then tween(scale, 0.3, { Scale = targetScale() })
 		elseif key == "Background" then buildBackground()
 		elseif key == "BorderWidth" then stroke.Thickness = value
-		elseif key == "Blur" then tween(blur, 0.3, { Size = (value and open) and 20 or 0 })
+		elseif key == "Blur" then tween(blur, 0.3, { Size = (value and open) and S.BlurSize or 0 })
+		elseif key == "BlurSize" then tween(blur, 0.2, { Size = (S.Blur and open) and value or 0 })
+		elseif key == "GradientAngle" then
+			for g, base in pairs(grads) do g.Rotation = (base + value) % 360 end
+		elseif key == "BgAngle" then bgGradient.Rotation = value
+		elseif key == "CardTransparency" then
+			for f in pairs(cards) do
+				if f.Parent then f.BackgroundTransparency = value end
+			end
+		elseif key == "StrokeTransparency" then
+			for stroke, base in pairs(strokes) do stroke.Transparency = strokeAlpha(base) end
 		elseif key == "Font" then
 			for _, l in ipairs(texts) do l.Font = Enum.Font[value] end
 		elseif key == "NotifyPosition" then placeToasts()
@@ -1182,16 +1223,44 @@ function Library:CreateWindow(cfg)
 	function W:ImportConfig(json)
 		local ok, data = pcall(Http.JSONDecode, Http, json)
 		if not ok or type(data) ~= "table" then return false end
-		for k, v in pairs(data.flags or {}) do
-			if type(v) == "table" and v.hex then v = Color3.fromHex(v.hex)
-			elseif type(v) == "table" and v.key then v = Enum.KeyCode[v.key] end
-			if W.Flags[k] then W.Flags[k]:Set(v) end
+		if type(data.flags) == "table" then
+			for k, v in pairs(data.flags) do
+				pcall(function()
+					if type(v) == "table" and v.hex then v = Color3.fromHex(v.hex)
+					elseif type(v) == "table" and v.key then v = Enum.KeyCode[v.key] end
+					if W.Flags[k] then W.Flags[k]:Set(v) end
+				end)
+			end
 		end
 		if data.version ~= 3 then return true end
-		for k, v in pairs(data.settings or {}) do W:Set(k, v) end
-		for k, v in pairs(data.colors or {}) do T[k] = Color3.fromHex(v) end
+		if type(data.settings) == "table" then
+			for k, v in pairs(data.settings) do
+				-- solo ajustes conocidos, del tipo correcto y dentro de rango
+				if defaults[k] ~= nil and type(v) == type(defaults[k]) then
+					local limit = limits[k]
+					if limit then v = math.clamp(v, limit[1], limit[2]) end
+					if k ~= "Font" or pcall(function() return Enum.Font[v] end) then pcall(W.Set, W, k, v) end
+				end
+			end
+		end
+		if type(data.colors) == "table" then
+			for k, v in pairs(data.colors) do
+				if T[k] then pcall(function() T[k] = Color3.fromHex(v) end) end
+			end
+			if not data.colors.AccentMid then T.AccentMid = T.Accent:Lerp(T.Accent2, 0.5) end
+			if not data.colors.Bg2 then T.Bg2 = T.Bg:Lerp(T.Card, 0.5) end
+		end
 		repaint()
+		if W.SyncStyle then W.SyncStyle() end
 		return true
+	end
+
+	function W:ResetStyle()
+		W:SetTheme(defaults.Theme)
+		for k, v in pairs(defaults) do
+			if k ~= "Theme" then W:Set(k, v) end
+		end
+		if W.SyncStyle then W.SyncStyle() end
 	end
 
 	function W:SettingsTab()
@@ -1199,7 +1268,7 @@ function Library:CreateWindow(cfg)
 		local names = {}
 		for name in pairs(Library.Themes) do table.insert(names, name) end
 		table.sort(names)
-		local pickers = {}
+		local pickers, controls = {}, {}
 		tab:Section("Estilos rápidos")
 		tab:Segmented({ Title = "Un toque y listo", Values = { "Cristal negro", "Neón", "Minimal", "Cósmico" }, Callback = function(v)
 			W:SetLook(v)
@@ -1210,33 +1279,64 @@ function Library:CreateWindow(cfg)
 			W:SetTheme(v)
 			for k, p in pairs(pickers) do p:Set(T[k], true) end
 		end })
-		for _, item in ipairs({ { "Accent", "Color principal" }, { "Accent2", "Color secundario" }, { "Bg", "Fondo" },
+		for _, item in ipairs({ { "Accent", "Color principal" }, { "AccentMid", "Color intermedio" }, { "Accent2", "Color secundario" },
+			{ "Bg", "Fondo" }, { "Bg2", "Fondo (segundo color)" },
 			{ "Card", "Tarjetas" }, { "Text", "Texto" }, { "Sub", "Texto secundario" } }) do
 			pickers[item[1]] = tab:Colorpicker({ Title = item[2], Value = T[item[1]], Callback = function(c) W:SetColor(item[1], c) end })
 		end
 		tab:Section("Cristal y animación")
 		local function choice(title, key, values)
-			tab:Dropdown({ Title = title, Values = values, Value = S[key], Callback = function(v) W:Set(key, v) end })
+			controls[key] = tab:Dropdown({ Title = title, Values = values, Value = S[key], Callback = function(v) W:Set(key, v) end })
 		end
 		local function range(title, key, min, max, step)
-			tab:Slider({ Title = title, Min = min, Max = max, Step = step, Value = S[key], Callback = function(v) W:Set(key, v) end })
+			controls[key] = tab:Slider({ Title = title, Min = min, Max = max, Step = step, Value = S[key], Callback = function(v) W:Set(key, v) end })
 		end
 		choice("Fondo animado", "Background", { "Resplandor", "Particulas", "Lluvia", "Ninguno" })
 		choice("Borde animado", "Border", { "Flujo", "Pulso", "Arcoiris", "Fijo" })
 		range("Grosor del borde", "BorderWidth", 0, 5, 0.2)
 		range("Transparencia", "Transparency", 0, 0.6, 0.02)
+		range("Transparencia de tarjetas", "CardTransparency", 0, 0.8, 0.02)
+		range("Transparencia de bordes", "StrokeTransparency", 0, 1, 0.02)
+		range("Ángulo de degradados", "GradientAngle", 0, 360, 5)
+		range("Ángulo del fondo", "BgAngle", 0, 360, 5)
+		range("Nivel de desenfoque", "BlurSize", 0, 30, 1)
 		range("Redondez", "Radius", 8, 40, 1)
 		range("Velocidad", "Speed", 0.4, 2.5, 0.1)
 		range("Tamaño", "Scale", 0.6, 1.3, 0.05)
-		tab:Toggle({ Title = "Pantalla completa", Value = S.Fullscreen, Callback = function(v) W:Set("Fullscreen", v) end })
-		tab:Toggle({ Title = "Luz que sigue el dedo", Value = S.Glow, Callback = function(v) W:Set("Glow", v) end })
-		tab:Toggle({ Title = "Desenfoque del juego", Value = S.Blur, Callback = function(v) W:Set("Blur", v) end })
-		tab:Toggle({ Title = "Marcador de FPS y ping", Value = S.HUD, Callback = function(v) W:Set("HUD", v) end })
-		tab:Toggle({ Title = "Sonidos al tocar", Value = S.Sounds, Callback = function(v) W:Set("Sounds", v) end })
-		tab:Toggle({ Title = "Pantalla de carga", Desc = "Se aplica al volver a entrar", Value = S.LoadingScreen,
+		controls.Fullscreen = tab:Toggle({ Title = "Pantalla completa", Value = S.Fullscreen, Callback = function(v) W:Set("Fullscreen", v) end })
+		controls.Glow = tab:Toggle({ Title = "Luz que sigue el dedo", Value = S.Glow, Callback = function(v) W:Set("Glow", v) end })
+		controls.Blur = tab:Toggle({ Title = "Desenfoque del juego", Value = S.Blur, Callback = function(v) W:Set("Blur", v) end })
+		controls.HUD = tab:Toggle({ Title = "Marcador de FPS y ping", Value = S.HUD, Callback = function(v) W:Set("HUD", v) end })
+		controls.Sounds = tab:Toggle({ Title = "Sonidos al tocar", Value = S.Sounds, Callback = function(v) W:Set("Sounds", v) end })
+		controls.LoadingScreen = tab:Toggle({ Title = "Pantalla de carga", Desc = "Se aplica al volver a entrar", Value = S.LoadingScreen,
 			Callback = function(v) W:Set("LoadingScreen", v) end })
 		choice("Fuente", "Font", { "Gotham", "BuilderSans", "Ubuntu", "Nunito", "Arcade", "SciFi" })
 		choice("Notificaciones", "NotifyPosition", { "Abajo derecha", "Abajo izquierda", "Abajo centro", "Arriba derecha", "Arriba izquierda", "Arriba centro" })
+		W.SyncStyle = function()
+			for key, control in pairs(controls) do control:Set(S[key], true) end
+			for key, picker in pairs(pickers) do picker:Set(T[key], true) end
+		end
+
+		tab:Section("Tu configuración")
+		local manual = tab:Input({ Title = "Copia manual", Placeholder = "Aparece al copiar" })
+		tab:Button({ Title = "Copiar configuración", Callback = function()
+			local json = W:ExportConfig()
+			if typeof(setclipboard) == "function" and pcall(setclipboard, json) then
+				W:Notify({ Title = "Configuración copiada", Type = "ok" })
+			else
+				manual:Set(json, true)
+				W:Notify({ Title = "Cópiala a mano", Content = "Está en el cuadro Copia manual." })
+			end
+		end })
+		tab:Input({ Title = "Importar", Placeholder = "Pega aquí", Callback = function(text)
+			if text == "" then return end
+			local ok = W:ImportConfig(text)
+			W:Notify({ Title = ok and "Configuración aplicada" or "Texto no válido", Type = ok and "ok" or "error" })
+		end })
+		tab:Button({ Title = "Restablecer estilo", Callback = function()
+			W:ResetStyle()
+			W:Notify({ Title = "Estilo restablecido", Type = "ok" })
+		end })
 		return tab
 	end
 
@@ -1490,6 +1590,13 @@ function Library:CreateWindow(cfg)
 		W:Set("Transparency", l[5])
 	end
 
+	local borderSequence = accentSequence(T)
+	function W.Recolor()
+		borderSequence = accentSequence(T)
+		bgGradient.Color = ColorSequence.new(T.Bg, T.Bg2)
+	end
+	W.Recolor()
+
 	local clock = 0
 	connect(RunService.RenderStepped, function(dt)
 		if not root.Visible then return end
@@ -1501,10 +1608,9 @@ function Library:CreateWindow(cfg)
 				ColorSequenceKeypoint.new(0.5, Color3.fromHSV((hue + 0.33) % 1, 0.8, 1)),
 				ColorSequenceKeypoint.new(1, Color3.fromHSV((hue + 0.66) % 1, 0.8, 1)) })
 		else
-			strokeGrad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, T.Accent),
-				ColorSequenceKeypoint.new(0.5, T.Card), ColorSequenceKeypoint.new(1, T.Accent2) })
+			strokeGrad.Color = borderSequence
 		end
-		strokeGrad.Rotation = (mode == "Flujo" or mode == "Arcoiris") and (clock * 70) % 360 or 45
+		strokeGrad.Rotation = (mode == "Flujo" or mode == "Arcoiris") and (clock * 70 + S.GradientAngle) % 360 or (45 + S.GradientAngle) % 360
 		stroke.Transparency = mode == "Pulso" and 0.3 + math.sin(clock * 2.5) * 0.3 or 0
 		sheen.BackgroundTransparency = 0.2 + math.sin(clock * 0.7) * 0.2
 		for _, a in ipairs(actors) do
@@ -1545,6 +1651,7 @@ function Library:CreateWindow(cfg)
 		options.Title = options.Title or cfg.Title
 		options.Logo = options.Logo or cfg.Logo
 		options.Theme = options.Theme or S.Theme
+		options.GradientAngle = options.GradientAngle or S.GradientAngle
 		W.Loading = Library:Loading(options)
 		task.spawn(function()
 			W.Loading:Wait()
