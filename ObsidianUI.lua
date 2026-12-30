@@ -49,6 +49,263 @@ Library.Themes = {
 	Sangre = theme(rgb(9, 1, 2), rgb(40, 12, 16), rgb(255, 40, 40), rgb(120, 0, 20), rgb(200, 10, 35), rgb(32, 2, 6)),
 }
 
+local function styled(t, extra)
+	for k, v in pairs(extra) do t[k] = v end
+	return t
+end
+local terminal = { Terminal = true, Font = "Code", Radius = 4, Background = "Matrix", Border = "Fijo" }
+local T_ = Library.Themes
+T_.Terminal = styled(theme(rgb(0, 4, 0), rgb(6, 24, 10), rgb(60, 255, 100), rgb(20, 160, 60)), terminal)
+T_.Termux = styled(theme(rgb(0, 0, 0), rgb(22, 22, 22), rgb(235, 235, 235), rgb(90, 220, 120)), terminal)
+T_.Termux.Background, T_.Termux.Radius = "Ninguno", 2
+T_.Ambar = styled(theme(rgb(10, 5, 0), rgb(34, 20, 2), rgb(255, 176, 0), rgb(200, 110, 0)), terminal)
+T_.PowerShell = styled(theme(rgb(1, 20, 52), rgb(12, 42, 86), rgb(240, 240, 90), rgb(120, 200, 255)), terminal)
+T_.PowerShell.Background = "Ninguno"
+T_.Dracula = theme(rgb(24, 25, 34), rgb(68, 71, 90), rgb(189, 147, 249), rgb(255, 121, 198))
+T_.Nord = theme(rgb(30, 35, 46), rgb(59, 66, 82), rgb(136, 192, 208), rgb(129, 161, 193))
+T_.Medianoche = theme(rgb(2, 3, 12), rgb(16, 20, 44), rgb(100, 120, 255), rgb(60, 60, 180))
+T_.Cereza = theme(rgb(14, 2, 8), rgb(48, 14, 30), rgb(255, 70, 130), rgb(190, 30, 90))
+T_.Menta = theme(rgb(3, 12, 12), rgb(20, 44, 42), rgb(130, 255, 215), rgb(70, 190, 200))
+T_.Galaxia = theme(rgb(7, 3, 20), rgb(30, 20, 60), rgb(140, 100, 255), rgb(255, 130, 220), rgb(80, 170, 255))
+
+local COLOR_KEYS = { "Bg", "Bg2", "Card", "Accent", "AccentMid", "Accent2", "Text", "Sub" }
+local META_KEYS = { "Font", "Radius", "Background", "Border" }
+
+-- Crea tu propio tema. Los colores pueden ser Color3 o "#RRGGBB"
+function Library:AddTheme(name, def)
+	local function color(v)
+		if type(v) == "string" then return Color3.fromHex(v) end
+		return v
+	end
+	local base = Library.Themes.Obsidiana
+	local a, b = color(def.Accent) or base.Accent, color(def.Accent2) or base.Accent2
+	local t = theme(color(def.Bg) or base.Bg, color(def.Card) or base.Card, a, b, color(def.AccentMid), color(def.Bg2))
+	t.Text, t.Sub = color(def.Text) or base.Text, color(def.Sub) or base.Sub
+	for _, k in ipairs(META_KEYS) do t[k] = def[k] end
+	t.Terminal = def.Terminal
+	Library.Themes[name] = t
+	return t
+end
+
+Library.Version = "2.1"
+Library.Changelog = {
+	{ "Idiomas", "Interfaz en español e inglés." },
+	{ "Secciones y candados", "Pliega secciones y bloquea funciones." },
+	{ "Historial y ahorro", "Revisa avisos y cuida los FPS." },
+	{ "Menú de key renovado", "Estilo cristal o terminal según el tema." },
+	{ "Temas de terminal", "Terminal, Termux, Ambar y PowerShell." },
+	{ "Más temas", "Dracula, Nord, Medianoche, Cereza, Menta y Galaxia." },
+	{ "Tus propios temas", "Guárdalos desde Estilo o con AddTheme." },
+	{ "Imagen de fondo", "Pon tu ID, transparencia y modo." },
+	{ "Animaciones", "Elige cómo abre y cómo cierra el menú." },
+	{ "Consola", "Comandos propios estilo terminal." },
+}
+
+-- ===== IDIOMAS =====
+local EN = {
+	["Buscar"] = "Search",
+	["Aviso"] = "Notice",
+	["¿Qué quieres hacer?"] = "What do you want to do?",
+	["Estilo"] = "Style",
+	["Novedades"] = "What's new",
+	["Colores"] = "Colors",
+	["Estilos rápidos"] = "Quick styles",
+	["Un toque y listo"] = "One tap and done",
+	["Tema"] = "Theme",
+	["Color principal"] = "Main color",
+	["Color intermedio"] = "Middle color",
+	["Color secundario"] = "Secondary color",
+	["Fondo"] = "Background",
+	["Fondo (segundo color)"] = "Background (second color)",
+	["Tarjetas"] = "Cards",
+	["Texto"] = "Text",
+	["Texto secundario"] = "Secondary text",
+	["Cristal y animación"] = "Glass and animation",
+	["Fondo animado"] = "Animated background",
+	["Borde animado"] = "Animated border",
+	["Grosor del borde"] = "Border thickness",
+	["Transparencia"] = "Transparency",
+	["Transparencia de tarjetas"] = "Card transparency",
+	["Transparencia de bordes"] = "Edge transparency",
+	["Ángulo de degradados"] = "Gradient angle",
+	["Ángulo del fondo"] = "Background angle",
+	["Nivel de desenfoque"] = "Blur level",
+	["Redondez"] = "Roundness",
+	["Velocidad"] = "Speed",
+	["Tamaño"] = "Size",
+	["Pantalla completa"] = "Full screen",
+	["Luz que sigue el dedo"] = "Light follows finger",
+	["Desenfoque del juego"] = "Game blur",
+	["Marcador de FPS y ping"] = "FPS and ping display",
+	["Sonidos al tocar"] = "Touch sounds",
+	["Pantalla de carga"] = "Loading screen",
+	["Se aplica al volver a entrar"] = "Applies when you rejoin",
+	["Fuente"] = "Font",
+	["Notificaciones"] = "Notifications",
+	["Imagen de fondo"] = "Background image",
+	["ID de imagen"] = "Image ID",
+	["Vacío = sin imagen"] = "Empty = no image",
+	["Transparencia de imagen"] = "Image transparency",
+	["Ajuste de imagen"] = "Image fit",
+	["Animaciones del menú"] = "Menu animations",
+	["Al abrir"] = "On open",
+	["Al cerrar"] = "On close",
+	["Probar animaciones"] = "Test animations",
+	["Crea tu tema"] = "Create your theme",
+	["Nombre del tema"] = "Theme name",
+	["Mi tema"] = "My theme",
+	["Guardar con mis colores"] = "Save with my colors",
+	["Usa Guardar ajustes para conservarlo"] = "Use Save settings to keep it",
+	["Elige otro nombre"] = "Pick another name",
+	["Tema creado"] = "Theme created",
+	["Tu configuración"] = "Your settings",
+	["Copia manual"] = "Manual copy",
+	["Aparece al copiar"] = "Appears when you copy",
+	["Copiar configuración"] = "Copy settings",
+	["Configuración copiada"] = "Settings copied",
+	["Cópiala a mano"] = "Copy it by hand",
+	["Está en el cuadro Copia manual."] = "It is in the Manual copy box.",
+	["Importar"] = "Import",
+	["Pega aquí"] = "Paste here",
+	["Configuración aplicada"] = "Settings applied",
+	["Texto no válido"] = "Invalid text",
+	["Restablecer estilo"] = "Reset style",
+	["Estilo restablecido"] = "Style reset",
+	["Sistema"] = "System",
+	["Idioma"] = "Language",
+	["Modo ahorro"] = "Power saving",
+	["Ver historial"] = "Show history",
+	["Historial de notificaciones"] = "Notification history",
+	["Todavía no hay notificaciones"] = "No notifications yet",
+	["Ahorro activado"] = "Power saving on",
+	["Bloqueado"] = "Locked",
+	["¿Cerrar la interfaz?"] = "Close the interface?",
+	["Se quitará hasta que vuelvas a cargarla."] = "It will be removed until you load it again.",
+	["Cerrar"] = "Close",
+	["Cancelar"] = "Cancel",
+	["Aceptar"] = "Accept",
+	["Confirmar"] = "Confirm",
+	["Completado"] = "Done",
+	["Falló"] = "Failed",
+	["Sin resultados"] = "No results",
+	["Link seleccionado"] = "Link selected",
+	["Cópialo desde el cuadro de texto."] = "Copy it from the text box.",
+	["Copiar link"] = "Copy link",
+	["Comunidad de Discord"] = "Discord community",
+	["Pulsa una tecla"] = "Press a key",
+	["Escribe..."] = "Type...",
+	["Consola"] = "Console",
+	["$ escribe help"] = "$ type help",
+	["comando no encontrado"] = "command not found",
+	["error al ejecutar"] = "error while running",
+	["tema no encontrado"] = "theme not found",
+	["Resplandor"] = "Glow",
+	["Particulas"] = "Particles",
+	["Lluvia"] = "Rain",
+	["Ninguno"] = "None",
+	["Flujo"] = "Flow",
+	["Pulso"] = "Pulse",
+	["Arcoiris"] = "Rainbow",
+	["Fijo"] = "Static",
+	["Rellenar"] = "Fill",
+	["Ajustar"] = "Fit",
+	["Estirar"] = "Stretch",
+	["Mosaico"] = "Tile",
+	["Abajo"] = "Down",
+	["Arriba"] = "Up",
+	["Izquierda"] = "Left",
+	["Derecha"] = "Right",
+	["Giro"] = "Spin",
+	["Instantánea"] = "Instant",
+	["Abajo derecha"] = "Bottom right",
+	["Abajo izquierda"] = "Bottom left",
+	["Abajo centro"] = "Bottom center",
+	["Arriba derecha"] = "Top right",
+	["Arriba izquierda"] = "Top left",
+	["Arriba centro"] = "Top center",
+	["Siempre"] = "Always",
+	["Nunca"] = "Never",
+	["Cristal negro"] = "Black glass",
+	["Neón"] = "Neon",
+	["Cósmico"] = "Cosmic",
+	["Cargando..."] = "Loading...",
+	["Introduce tu key para continuar"] = "Enter your key to continue",
+	["> Introduce tu key para continuar"] = "> Enter your key to continue",
+	["> esperando key..."] = "> waiting for key...",
+	["Pega tu key aquí"] = "Paste your key here",
+	["Ocultar"] = "Hide",
+	["Ver"] = "Show",
+	["Verificar"] = "Verify",
+	["[ ENTER ] verificar"] = "[ ENTER ] verify",
+	["Obtener key"] = "Get key",
+	["Copia el texto seleccionado"] = "Copy the selected text",
+	["Protegido por ObsidianUI"] = "Protected by ObsidianUI",
+	["Verificando..."] = "Verifying...",
+	["> verificando..."] = "> verifying...",
+	["Acceso concedido"] = "Access granted",
+	["Key incorrecta"] = "Wrong key",
+	["No se pudo verificar"] = "Could not verify",
+	["Demasiados intentos. Vuelve a entrar."] = "Too many attempts. Rejoin.",
+	["Menú de key renovado"] = "Reworked key menu",
+	["Estilo cristal o terminal según el tema."] = "Glass or terminal style, based on the theme.",
+	["Temas de terminal"] = "Terminal themes",
+	["Más temas"] = "More themes",
+	["Tus propios temas"] = "Your own themes",
+	["Guárdalos desde Estilo o con AddTheme."] = "Save them from Style or with AddTheme.",
+	["Pon tu ID, transparencia y modo."] = "Set your ID, transparency and mode.",
+	["Animaciones"] = "Animations",
+	["Elige cómo abre y cómo cierra el menú."] = "Choose how the menu opens and closes.",
+	["Comandos propios estilo terminal."] = "Your own terminal-style commands.",
+	["Idiomas"] = "Languages",
+	["Interfaz en español e inglés."] = "Interface in Spanish and English.",
+	["Secciones y candados"] = "Sections and locks",
+	["Pliega secciones y bloquea funciones."] = "Collapse sections and lock features.",
+	["Historial y ahorro"] = "History and power saving",
+	["Revisa avisos y cuida los FPS."] = "Review notices and protect FPS.",
+}
+
+local function autoLanguage()
+	local locale = Players.LocalPlayer and Players.LocalPlayer.LocaleId or "es"
+	return string.sub(locale, 1, 2) == "es" and "Español" or "English"
+end
+
+-- Traduce los textos propios de la librería, también los que cambian después
+local function autoTranslate(gui, language)
+	local function apply(o, prop, mark)
+		local value, original = o[prop], o:GetAttribute(mark)
+		if language() == "English" then
+			local english = EN[value]
+			if english then
+				o:SetAttribute(mark, value)
+				o[prop] = english
+				local card = o.Parent
+				local words = card and card:GetAttribute("Search")
+				if words then card:SetAttribute("Search", words .. " " .. string.lower(english)) end
+			end
+		elseif original and value == EN[original] then
+			o[prop] = original
+		end
+	end
+	local function watch(o)
+		local prop, mark = "Text", "Es"
+		if o:IsA("TextBox") then
+			prop, mark = "PlaceholderText", "EsHint"
+		elseif not (o:IsA("TextLabel") or o:IsA("TextButton")) then
+			return
+		end
+		task.defer(apply, o, prop, mark)
+		o:GetPropertyChangedSignal(prop):Connect(function() apply(o, prop, mark) end)
+	end
+	gui.DescendantAdded:Connect(watch)
+	for _, o in ipairs(gui:GetDescendants()) do watch(o) end
+	return function()
+		for _, o in ipairs(gui:GetDescendants()) do
+			if o:IsA("TextBox") then apply(o, "PlaceholderText", "EsHint")
+			elseif o:IsA("TextLabel") or o:IsA("TextButton") then apply(o, "Text", "Es") end
+		end
+	end
+end
+
 local function new(class, props, children)
 	local o = Instance.new(class)
 	if o:IsA("GuiObject") then o.BorderSizePixel = 0 end
@@ -80,10 +337,11 @@ end
 -- Estilos: "Obsidiana" (defecto), "Anillo", "Puntos", "Barras", o tu propia animación con Custom
 function Library:Loading(o)
 	o = o or {}
-	local T = Library.Themes[o.Theme or "Obsidiana"] or Library.Themes.Obsidiana
+	local T = o.Colors or Library.Themes[o.Theme or "Obsidiana"] or Library.Themes.Obsidiana
 	local duration = o.Duration or 3
 	local gui = new("ScreenGui", { Name = "ObsidianUILoading", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 60,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = Players.LocalPlayer:WaitForChild("PlayerGui") })
+	autoTranslate(gui, function() return o.Language or autoLanguage() end)
 	local back = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), Active = true, Parent = gui }, {
 		new("UIGradient", { Color = ColorSequence.new(T.Bg, T.Bg2), Rotation = 90 }) })
 	gui.ScreenInsets = Enum.ScreenInsets.None
@@ -105,7 +363,7 @@ function Library:Loading(o)
 	end
 	local function text(y, h, value, size, color, font)
 		return new("TextLabel", { Size = UDim2.new(1, 0, 0, h), Position = UDim2.fromOffset(0, y), BackgroundTransparency = 1,
-			Text = value, TextSize = size, TextColor3 = color, Font = font, Parent = center })
+			Text = value, TextSize = size, TextColor3 = color, Font = Enum.Font[o.Font or T.Font or "Ubuntu"] or font, Parent = center })
 	end
 
 	local stage = new("Frame", { Size = UDim2.fromOffset(160, 160), Position = UDim2.new(0.5, -80, 0, 0), BackgroundTransparency = 1, Parent = center })
@@ -237,68 +495,143 @@ function Library:Loading(o)
 	return api
 end
 
--- ===== SISTEMA DE KEY (siempre dark glass minimalista, fuente Ubuntu) =====
+-- ===== SISTEMA DE KEY (usa el tema elegido; por defecto dark glass con Ubuntu) =====
 function Library:KeyScreen(o)
-	local T = Library.Themes.Obsidiana
+	local T = o.Colors or Library.Themes[o.Theme or "Obsidiana"] or Library.Themes.Obsidiana
+	local term = T.Terminal
+	local font = Enum.Font[o.Font or T.Font or "Ubuntu"]
+	local radius = T.Radius or 28
 	local gui = new("ScreenGui", { Name = "ObsidianUIKey", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 55,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = Players.LocalPlayer:WaitForChild("PlayerGui") })
 	gui.ScreenInsets = Enum.ScreenInsets.None
-	local back = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = T.Bg, BackgroundTransparency = 0.2, Active = true, Parent = gui })
-	local card = new("Frame", { Size = UDim2.fromOffset(360, 270), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5),
-		BackgroundColor3 = T.Bg, BackgroundTransparency = 0.08, Parent = back }, { corner(30) })
-	new("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.82, Thickness = 1, Parent = card })
-	local glowFrame = softGlow(card, T.Accent, 0.09)
-	corner(30).Parent = glowFrame
+	autoTranslate(gui, function() return o.Language or autoLanguage() end)
+	new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.12, Active = true, Parent = gui }, {
+		new("UIGradient", { Color = ColorSequence.new(T.Bg, T.Bg2), Rotation = 90 }) })
+	local card = new("Frame", { Size = UDim2.fromOffset(400, 290), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = T.Bg, BackgroundTransparency = 0.05, ClipsDescendants = true, Parent = gui }, { corner(radius) })
+	local stroke = new("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 1.5, Parent = card })
+	local strokeGrad = new("UIGradient", { Color = accentSequence(T), Parent = stroke })
 	local vp = workspace.CurrentCamera.ViewportSize
-	local fit = math.min(1.4, vp.X / 390, vp.Y / 300)
-	local zoom = new("UIScale", { Scale = fit * 0.85, Parent = card })
-	TweenService:Create(zoom, TweenInfo.new(0.5, Enum.EasingStyle.Back), { Scale = fit }):Play()
+	local fit = math.min(1.4, vp.X / 430, vp.Y / 310)
+	local zoom = new("UIScale", { Scale = fit * 0.8, Parent = card })
+	TweenService:Create(zoom, TweenInfo.new(0.55, Enum.EasingStyle.Back), { Scale = fit }):Play()
 
-	local function make(class, y, h, props)
-		props.Position = props.Position or UDim2.fromOffset(28, y)
-		props.Size = props.Size or UDim2.new(1, -56, 0, h)
-		props.Font = Enum.Font.Ubuntu
-		props.TextColor3 = props.TextColor3 or T.Text
+	local function make(class, x, y, w, h, props, round)
+		props.Position, props.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(w, h)
+		if class ~= "Frame" then
+			props.Font = font
+			props.TextColor3 = props.TextColor3 or T.Text
+			props.TextSize = props.TextSize or 14
+		end
+		if props.BackgroundTransparency == nil and class == "TextLabel" then props.BackgroundTransparency = 1 end
 		props.Parent = card
-		return new(class, props)
+		local obj = new(class, props)
+		if round then corner(math.min(radius, round)).Parent = obj end
+		return obj
 	end
-	make("TextLabel", 24, 28, { Text = o.Title or "ObsidianUI", TextSize = 24, BackgroundTransparency = 1 })
-	make("TextLabel", 54, 18, { Text = o.Subtitle or "Introduce tu key para continuar", TextSize = 13, TextColor3 = T.Sub, BackgroundTransparency = 1 })
-	local input = make("TextBox", 90, 44, { Text = "", PlaceholderText = "Key", PlaceholderColor3 = T.Sub, TextSize = 15,
-		ClearTextOnFocus = false, BackgroundColor3 = T.Card, BackgroundTransparency = 0.2 })
-	corner(16).Parent = input
-	local verify = make("TextButton", 144, 44, { Text = "Verificar", TextSize = 16, TextColor3 = T.Bg, BackgroundColor3 = T.Accent })
-	corner(16).Parent = verify
-	local status = make("TextLabel", 196, 18, { Text = "", TextSize = 12, TextColor3 = T.Sub, BackgroundTransparency = 1 })
-	if o.Link and o.Link ~= "" then
-		local link = make("TextBox", 222, 28, { Text = o.Link, TextSize = 12, TextColor3 = T.Sub, TextEditable = false,
-			ClearTextOnFocus = false, BackgroundTransparency = 1 })
-		link.Focused:Connect(function()
+	local left = Enum.TextXAlignment.Left
+	local heading
+	if term then
+		make("Frame", 0, 0, 400, 30, { BackgroundColor3 = T.Card })
+		for i, c in ipairs({ Color3.fromRGB(255, 95, 86), Color3.fromRGB(255, 189, 46), Color3.fromRGB(39, 201, 63) }) do
+			make("Frame", i * 18 - 6, 10, 10, 10, { BackgroundColor3 = c }, 5)
+		end
+		make("TextLabel", 70, 0, 260, 30, { Text = "termux — auth", TextColor3 = T.Sub, TextSize = 12 })
+		heading = make("TextLabel", 20, 44, 360, 20, { Text = "$ ./" .. (o.Title or "ObsidianUI") .. " --auth", TextColor3 = T.Accent, TextXAlignment = left })
+		make("TextLabel", 20, 70, 360, 18, { Text = "> " .. (o.Subtitle or "esperando key..."), TextColor3 = T.Sub, TextSize = 13, TextXAlignment = left })
+	else
+		local gem = make("Frame", 30, 34, 38, 38, { BackgroundColor3 = Color3.new(1, 1, 1), Rotation = 45 }, 10)
+		new("UIGradient", { Color = accentSequence(T), Rotation = 45, Parent = gem })
+		make("Frame", 42, 46, 14, 14, { BackgroundColor3 = T.Bg, Rotation = 45 }, 4)
+		heading = make("TextLabel", 86, 30, 260, 28, { Text = o.Title or "ObsidianUI", TextSize = 23, TextXAlignment = left })
+		make("TextLabel", 86, 58, 280, 18, { Text = o.Subtitle or "Introduce tu key para continuar", TextColor3 = T.Sub, TextSize = 13, TextXAlignment = left })
+	end
+	heading.TextTruncate = Enum.TextTruncate.AtEnd
+	local input = make("TextBox", 24, 104, 272, 44, { Text = "", PlaceholderText = term and "> key:" or "Pega tu key aquí",
+		PlaceholderColor3 = T.Sub, ClearTextOnFocus = false, ClipsDescendants = true, BackgroundColor3 = T.Card, BackgroundTransparency = 0.25 }, 16)
+	local mask = make("TextLabel", 24, 104, 272, 44, { Text = "" })
+	local eye = make("TextButton", 304, 104, 72, 44, { Text = "Ocultar", TextSize = 13, BackgroundColor3 = T.Card, BackgroundTransparency = 0.25 }, 16)
+	local hidden = false
+	local function refreshMask()
+		input.TextTransparency = hidden and 1 or 0
+		mask.Text = hidden and string.rep("•", math.min(#input.Text, 28)) or ""
+	end
+	input:GetPropertyChangedSignal("Text"):Connect(refreshMask)
+	eye.Activated:Connect(function()
+		hidden = not hidden
+		eye.Text = hidden and "Ver" or "Ocultar"
+		refreshMask()
+	end)
+	local hasLink = o.Link ~= nil and o.Link ~= ""
+	local verify = make("TextButton", 24, 158, hasLink and 212 or 352, 44, { Text = term and "[ ENTER ] verificar" or "Verificar",
+		TextSize = 16, TextColor3 = T.Bg, BackgroundColor3 = T.Accent }, 16)
+	local status = make("TextLabel", 24, 210, 352, 18, { Text = "", TextColor3 = T.Sub, TextSize = 12 })
+	local track = make("Frame", 24, 232, 352, 4, { BackgroundColor3 = T.Card }, 2)
+	local fill = new("Frame", { Size = UDim2.new(), BackgroundColor3 = T.Accent, Parent = track }, { corner(2) })
+	if hasLink then
+		local get = make("TextButton", 244, 158, 132, 44, { Text = "Obtener key", BackgroundColor3 = T.Card, BackgroundTransparency = 0.2 }, 16)
+		local link = make("TextBox", 24, 240, 352, 22, { Text = o.Link, TextSize = 12, TextColor3 = T.Sub, TextEditable = false,
+			ClearTextOnFocus = false, BackgroundTransparency = 1, Visible = false, ClipsDescendants = true })
+		get.Activated:Connect(function()
+			link.Visible = true
+			link:CaptureFocus()
 			link.SelectionStart = 1
 			link.CursorPosition = #link.Text + 1
+			status.Text = "Copia el texto seleccionado"
 		end)
-		status.Text = "Consigue tu key aquí abajo"
+	end
+	make("TextLabel", 24, 266, 352, 16, { Text = o.Note or "Protegido por ObsidianUI", TextColor3 = T.Sub, TextSize = 11 })
+
+	local clock = 0
+	local connection = RunService.RenderStepped:Connect(function(dt)
+		clock = clock + dt
+		strokeGrad.Rotation = term and 90 or (clock * 60) % 360
+		if term then
+			local line = "$ ./" .. (o.Title or "ObsidianUI") .. " --auth"
+			heading.Text = string.sub(line, 1, math.floor(clock * 22)) .. (clock % 1 < 0.5 and "_" or "")
+		end
+	end)
+	local function close()
+		TweenService:Create(zoom, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = 0 }):Play()
+		task.wait(0.38)
+		connection:Disconnect()
+		gui:Destroy()
+	end
+	if o.OnClose then
+		local x = make("TextButton", 364, term and 4 or 12, 26, 22, { Text = "×", TextSize = 20, TextColor3 = T.Sub, BackgroundTransparency = 1 })
+		x.Activated:Connect(function()
+			close()
+			o.OnClose()
+		end)
 	end
 
-	local busy = false
+	local busy, attempts = false, 0
 	verify.Activated:Connect(function()
 		if busy then return end
 		busy = true
-		status.Text = "Verificando..."
+		status.Text = term and "> verificando..." or "Verificando..."
+		fill.Size = UDim2.new()
+		TweenService:Create(fill, TweenInfo.new(0.8), { Size = UDim2.fromScale(0.85, 1) }):Play()
 		local ran, valid = pcall(o.Verify, input.Text)
 		if ran and valid == true then
-			status.Text = "Acceso concedido"
-			TweenService:Create(zoom, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = 0 }):Play()
-			task.wait(0.4)
-			gui:Destroy()
+			status.Text = term and "> ACCESS GRANTED" or "Acceso concedido"
+			TweenService:Create(fill, TweenInfo.new(0.25), { Size = UDim2.fromScale(1, 1) }):Play()
+			task.wait(0.5)
+			close()
 			if o.OnSuccess then o.OnSuccess() end
 			return
 		end
-		status.Text = ran and "Key incorrecta" or "No se pudo verificar"
-		for _, x in ipairs({ 10, -8, 5, -3, 0 }) do
-			local t = TweenService:Create(card, TweenInfo.new(0.05), { Position = UDim2.new(0.5, x, 0.5, 0) })
+		attempts = attempts + 1
+		fill.Size = UDim2.new()
+		status.Text = ran and (term and "> ACCESS DENIED" or "Key incorrecta") or "No se pudo verificar"
+		for _, dx in ipairs({ 12, -10, 7, -4, 0 }) do
+			local t = TweenService:Create(card, TweenInfo.new(0.05), { Position = UDim2.new(0.5, dx, 0.5, 0) })
 			t:Play()
 			t.Completed:Wait()
+		end
+		if o.MaxAttempts and attempts >= o.MaxAttempts then
+			status.Text = "Demasiados intentos. Vuelve a entrar."
+			return
 		end
 		task.wait(0.8)
 		busy = false
@@ -314,15 +647,22 @@ function Library:CreateWindow(cfg)
 			Theme = cfg.Theme or "Obsidiana", Transparency = 0.22, Radius = 32, Speed = 1,
 			Scale = 1, Background = "Resplandor", Fullscreen = UIS.TouchEnabled, Border = "Flujo", BorderWidth = 1.6,
 			Blur = true, HUD = not UIS.TouchEnabled, Sounds = true, LoadingScreen = cfg.Loading ~= false, Font = "Ubuntu", Glow = true, NotifyPosition = "Abajo derecha",
-			GradientAngle = 0, BgAngle = 90, CardTransparency = 0.42, StrokeTransparency = 0.82, BlurSize = 20,
+			GradientAngle = 0, BgAngle = 90, OpenAnim = "Zoom", CloseAnim = "Zoom", PowerSave = "Auto",
+			Language = ({ es = "Español", en = "English" })[cfg.Language] or cfg.Language or autoLanguage(),
+			BgImage = tostring(cfg.Background or ""), BgImageTransparency = 0.45, BgImageMode = "Rellenar", CardTransparency = 0.42, StrokeTransparency = 0.82, BlurSize = 20,
 		},
 	}
 	local S = W.Settings
 	local defaults = table.clone(S)
 	local strokes, cards = {}, {}
-	local limits = { Transparency = { 0, 0.6 }, Radius = { 8, 40 }, Speed = { 0.4, 2.5 }, Scale = { 0.6, 1.3 }, BorderWidth = { 0, 5 },
+	local limits = { Transparency = { 0, 0.6 }, Radius = { 0, 40 }, BgImageTransparency = { 0, 1 }, Speed = { 0.4, 2.5 }, Scale = { 0.6, 1.3 }, BorderWidth = { 0, 5 },
 		GradientAngle = { 0, 360 }, BgAngle = { 0, 360 }, CardTransparency = { 0, 0.8 }, StrokeTransparency = { 0, 1 }, BlurSize = { 0, 30 } }
 	local T = table.clone(Library.Themes[S.Theme] or Library.Themes.Obsidiana)
+	for _, k in ipairs(META_KEYS) do
+		if T[k] then S[k] = T[k] end
+	end
+	W.CustomThemes = {}
+	W.Commands = {}
 	local painted, grads, texts, corners, conns = {}, {}, {}, {}, {}
 
 	local function connect(signal, fn)
@@ -366,7 +706,7 @@ function Library:CreateWindow(cfg)
 	end
 	local function label(props, key)
 		props.BackgroundTransparency = 1
-		props.Font = props.Font or Enum.Font[S.Font]
+		props.Font = Enum.Font[S.Font]
 		props.TextSize = props.TextSize or 14
 		props.TextXAlignment = props.TextXAlignment or Enum.TextXAlignment.Left
 		props.TextTruncate = Enum.TextTruncate.AtEnd
@@ -446,6 +786,12 @@ function Library:CreateWindow(cfg)
 			tween(k, 0.35, { Scale = 1 }, Enum.EasingStyle.Back)
 		end)
 	end)
+	connect(gui.DescendantAdded, function(d)
+		if d:IsA("TextButton") or d:IsA("TextBox") then
+			task.defer(function() d.Font = Enum.Font[S.Font] end)
+		end
+	end)
+	local translateAll = autoTranslate(gui, function() return S.Language end)
 	local blur = new("BlurEffect", { Name = "ObsidianaBlur", Size = 0, Parent = Lighting })
 
 	local size = cfg.Size or Vector2.new(600, 400)
@@ -457,11 +803,24 @@ function Library:CreateWindow(cfg)
 		return math.min(1, vp.X / (size.X + 30), vp.Y / (size.Y + 70)) * S.Scale
 	end
 
+	local home = root.Position
 	-- Fondo animado
 	local fx = new("Frame", { ClipsDescendants = true, Size = UDim2.fromScale(1, 1), BackgroundTransparency = S.Transparency, Parent = root })
 	fx.BackgroundColor3 = Color3.new(1, 1, 1)
 	local bgGradient = new("UIGradient", { Color = ColorSequence.new(T.Bg, T.Bg2), Rotation = S.BgAngle, Parent = fx })
 	local fxCorner = round(fx)
+	local backdrop = new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 0, Parent = fx })
+	round(backdrop)
+	local function applyImage()
+		local id = S.BgImage
+		if string.match(id, "^%d+$") then id = "rbxassetid://" .. id end
+		backdrop.Image, backdrop.Visible = id, id ~= ""
+		backdrop.ImageTransparency = S.BgImageTransparency
+		local modes = { Rellenar = Enum.ScaleType.Crop, Ajustar = Enum.ScaleType.Fit, Estirar = Enum.ScaleType.Stretch, Mosaico = Enum.ScaleType.Tile }
+		backdrop.ScaleType = modes[S.BgImageMode] or Enum.ScaleType.Crop
+		backdrop.TileSize = UDim2.fromOffset(200, 200)
+	end
+	applyImage()
 	local layer = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = fx })
 	local sheen = new("Frame", { Size = UDim2.new(1, 0, 0.55, 0), BackgroundColor3 = Color3.new(1, 1, 1), Parent = fx }, {
 		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(0.93, 1) }) })
@@ -473,12 +832,20 @@ function Library:CreateWindow(cfg)
 		table.clear(actors)
 		local mode = S.Background
 		if mode == "Ninguno" then return end
-		local count = ({ Resplandor = 3, Particulas = 34, Lluvia = 30 })[mode] or 0
+		local count = ({ Resplandor = 3, Particulas = 34, Lluvia = 30, Matrix = 24 })[mode] or 0
 		for i = 1, count do
 			local a = { phase = math.random() * 6.28, x = math.random(), y = math.random(), v = 0.4 + math.random(), mode = mode }
 			local key = i % 2 == 0 and "Accent2" or "Accent"
 			local f = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Parent = layer })
-			if mode == "Resplandor" then
+			if mode == "Matrix" then
+				f:Destroy()
+				local chars = {}
+				for n = 1, 12 do chars[n] = string.sub("01<>{}$#*+=/", math.random(1, 13)):sub(1, 1) end
+				f = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(14, 170), BackgroundTransparency = 1,
+					Font = Enum.Font.Code, TextSize = 12, TextTransparency = 0.65, Text = table.concat(chars, "\n"), Parent = layer })
+				paint(f, "TextColor3", key)
+				a.x = (i - 0.5) / count
+			elseif mode == "Resplandor" then
 				f:Destroy()
 				local glow, g = softGlow(layer, T[key], 0.1)
 				paint(glow, "BackgroundColor3", key)
@@ -596,7 +963,11 @@ function Library:CreateWindow(cfg)
 		local q = string.lower(search.Text)
 		for _, c in ipairs(current.Page:GetChildren()) do
 			if c:IsA("GuiObject") then
-				c.Visible = q == "" or string.find(c:GetAttribute("Search") or "", q, 1, true) ~= nil
+				if q == "" then
+					c.Visible = not c:GetAttribute("Collapsed")
+				else
+					c.Visible = string.find(c:GetAttribute("Search") or "", q, 1, true) ~= nil
+				end
 			end
 		end
 	end
@@ -641,27 +1012,86 @@ function Library:CreateWindow(cfg)
 		BackgroundTransparency = 0.5, Parent = handle }, { corner(999) })
 	paint(line, "BackgroundColor3", "Text")
 	connect(capsule.Activated, function() W:SetOpen(true) end)
-	function W:SetOpen(state)
+	local turn = 0
+	local function shifted(kind)
+		local vp = gui.AbsoluteSize
+		local dirs = { Abajo = Vector2.new(0, 1), Arriba = Vector2.new(0, -1), Izquierda = Vector2.new(-1, 0), Derecha = Vector2.new(1, 0) }
+		local d = dirs[kind]
+		return d and home + UDim2.fromOffset(d.X * vp.X * 1.3, d.Y * vp.Y * 1.3)
+	end
+	function W:SetOpen(state, onClosed)
 		if state and W.Locked then return end
 		if W.CloseFan then W:CloseFan() end
 		open = state
+		turn = turn + 1
+		local mine = turn
+		local Quint, In = Enum.EasingStyle.Quint, Enum.EasingDirection.In
 		if state then
-			root.Visible, opener.Visible = true, false
-			tween(scale, 0.5, { Scale = targetScale() }, Enum.EasingStyle.Back).Completed:Once(function() movePill(true) end)
-		else
-			local t = tween(scale, 0.25, { Scale = 0.01 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-			t.Completed:Once(function()
-				if not open then
-					root.Visible, opener.Visible = false, true
-					gui.ScreenInsets = Enum.ScreenInsets.None
-					gui.ClipToDeviceSafeArea = false
-					openerScale.Scale = 0.3
-					if W.Poke then W.Poke(false) end
-					tween(openerScale, 0.45, { Scale = 1 }, Enum.EasingStyle.Back)
+			local goal = targetScale()
+			local full = root.Size
+			local kind = S.OpenAnim
+			root.Visible, opener.Visible, main.Visible = true, false, true
+			root.Position, root.Rotation = home, 0
+			local t
+			if kind == "Zoom" then
+				scale.Scale = 0.01
+				t = tween(scale, 0.5, { Scale = goal }, Enum.EasingStyle.Back)
+			elseif kind == "Giro" then
+				scale.Scale, root.Rotation = 0.01, -180
+				tween(root, 0.6, { Rotation = 0 })
+				t = tween(scale, 0.6, { Scale = goal })
+			else
+				scale.Scale = goal
+				if kind == "CRT" then
+					root.Size = UDim2.fromOffset(full.X.Offset, 2)
+					t = tween(root, 0.45, { Size = full })
+				elseif shifted(kind) then
+					root.Position = shifted(kind)
+					t = tween(root, 0.6, { Position = home })
 				end
-			end)
+			end
+			if t then
+				t.Completed:Once(function() movePill(true) end)
+			else
+				task.defer(movePill, true)
+			end
+		else
+			local kind = S.CloseAnim
+			local full = root.Size
+			local function finish()
+				if mine ~= turn then return end
+				root.Visible, root.Position, root.Rotation, root.Size = false, home, 0, full
+				main.Visible, scale.Scale = true, 0.01
+				if onClosed then
+					onClosed()
+					return
+				end
+				opener.Visible = true
+				gui.ScreenInsets = Enum.ScreenInsets.None
+				gui.ClipToDeviceSafeArea = false
+				openerScale.Scale = 0.3
+				if W.Poke then W.Poke(false) end
+				tween(openerScale, 0.45, { Scale = 1 }, Enum.EasingStyle.Back)
+			end
+			local t
+			if kind == "Zoom" then
+				t = tween(scale, 0.3, { Scale = 0.01 }, Enum.EasingStyle.Quad, In)
+			elseif kind == "Giro" then
+				tween(root, 0.45, { Rotation = 180 }, Quint, In)
+				t = tween(scale, 0.45, { Scale = 0.01 }, Quint, In)
+			elseif kind == "CRT" then
+				main.Visible = false
+				t = tween(root, 0.35, { Size = UDim2.fromOffset(full.X.Offset, 2) }, Quint, In)
+			elseif shifted(kind) then
+				t = tween(root, 0.45, { Position = shifted(kind) }, Quint, In)
+			end
+			if t then t.Completed:Once(finish) else task.defer(finish) end
 		end
-		tween(blur, 0.3, { Size = (state and S.Blur) and S.BlurSize or 0 })
+		tween(blur, 0.3, { Size = (state and S.Blur and not W.Saving) and S.BlurSize or 0 })
+	end
+	function W:Close()
+		if not open then return W:Destroy() end
+		W:SetOpen(false, function() W:Destroy() end)
 	end
 	function W:Destroy()
 		for _, c in ipairs(conns) do c:Disconnect() end
@@ -672,6 +1102,7 @@ function Library:CreateWindow(cfg)
 	drag(header, function() rootStart = root.Position end, function(_, d)
 		if S.Fullscreen then return end
 		root.Position = UDim2.new(rootStart.X.Scale, rootStart.X.Offset + d.X, rootStart.Y.Scale, rootStart.Y.Offset + d.Y)
+		home = root.Position
 	end)
 	drag(handle, function()
 		if W.Poke then W.Poke(true) end
@@ -709,8 +1140,11 @@ function Library:CreateWindow(cfg)
 	end
 	placeToasts()
 	local order = 0
+	W.History = {}
 	function W:Notify(n)
 		order = order + 1
+		table.insert(W.History, 1, { Title = n.Title or "Aviso", Content = n.Content or "", Time = os.date("%H:%M") })
+		if #W.History > 30 then table.remove(W.History) end
 		local kinds = { info = "info", ok = "circle-check", aviso = "triangle-alert", error = "circle-x" }
 		local duration = n.Duration or 4
 		local slot = new("Frame", { Size = UDim2.new(1, 0, 0, 0), BackgroundTransparency = 1, LayoutOrder = order, Parent = toasts })
@@ -769,8 +1203,25 @@ function Library:CreateWindow(cfg)
 	end
 	connect(close.Activated, function()
 		W:Dialog({ Title = "¿Cerrar la interfaz?", Content = "Se quitará hasta que vuelvas a cargarla.",
-			Confirm = "Cerrar", OnConfirm = function() W:Destroy() end })
+			Confirm = "Cerrar", OnConfirm = function() W:Close() end })
 	end)
+
+	-- Candados (solo bloquean la interfaz: valida también en el servidor)
+	local function setLock(f, locked, message)
+		f:SetAttribute("Locked", locked or nil)
+		local old = f:FindFirstChild("Lock")
+		if old then old:Destroy() end
+		if not locked then return end
+		local cover = new("TextButton", { Name = "Lock", Text = "", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0.18, ZIndex = 10, Parent = f }, { corner(14) })
+		paint(cover, "BackgroundColor3", "Bg")
+		label({ Size = UDim2.new(1, -20, 1, 0), Position = UDim2.fromOffset(10, 0), Text = "🔒 " .. (message or (S.Language == "English" and "Locked" or "Bloqueado")),
+			TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 11, Parent = cover })
+	end
+	function W:SetLocked(title, locked, message)
+		for f in pairs(cards) do
+			if f:GetAttribute("Title") == title then setLock(f, locked, message) end
+		end
+	end
 
 	-- Pestañas y elementos
 	function W:Tab(t)
@@ -804,6 +1255,7 @@ function Library:CreateWindow(cfg)
 		connect(tab.Chip.Activated, function() select(tab) end)
 
 		local count = 0
+		local section
 		local function card(c, height)
 			count = count + 1
 			local f = new("Frame", { Size = UDim2.new(1, 0, 0, height), BackgroundTransparency = S.CardTransparency,
@@ -814,6 +1266,14 @@ function Library:CreateWindow(cfg)
 			glassStroke(f)
 			f:SetAttribute("Search", string.lower((c.Title or "") .. " " .. (c.Desc or "")))
 			f:SetAttribute("Title", c.Title or "")
+			if c.Locked then setLock(f, true, type(c.Locked) == "string" and c.Locked or nil) end
+			if section then
+				table.insert(section.items, f)
+				if section.closed then
+					f:SetAttribute("Collapsed", true)
+					f.Visible = false
+				end
+			end
 			label({ Position = UDim2.fromOffset(14, c.Desc and 9 or 15), Size = UDim2.new(1, -200, 0, 18), Text = c.Title or "", Parent = f })
 			if c.Desc then
 				label({ Position = UDim2.fromOffset(14, 28), Size = UDim2.new(1, -200, 0, 14), Text = c.Desc, TextSize = 12, Parent = f }, "Sub")
@@ -848,7 +1308,7 @@ function Library:CreateWindow(cfg)
 			f:SetAttribute("Search", "perfil " .. string.lower(player.Name))
 		end
 		function tab:Segmented(c)
-			local f = card({ Title = c.Title }, 82)
+			local f = card({ Title = c.Title, Locked = c.Locked }, 82)
 			local values = c.Values
 			local base = new("Frame", { Position = UDim2.fromOffset(12, 40), Size = UDim2.new(1, -24, 0, 32), Parent = f }, { corner(16) })
 			paint(base, "BackgroundColor3", "Bg")
@@ -869,7 +1329,7 @@ function Library:CreateWindow(cfg)
 			return api
 		end
 		function tab:Progress(c)
-			local f = card({ Title = c.Title }, 62)
+			local f = card({ Title = c.Title, Locked = c.Locked }, 62)
 			local out = label({ Position = UDim2.new(1, -94, 0, 12), Size = UDim2.fromOffset(80, 18), TextXAlignment = Enum.TextXAlignment.Right, Parent = f }, "Accent")
 			local track = new("Frame", { Position = UDim2.fromOffset(14, 42), Size = UDim2.new(1, -28, 0, 8), Parent = f }, { corner(999) })
 			paint(track, "BackgroundColor3", "Bg")
@@ -882,7 +1342,7 @@ function Library:CreateWindow(cfg)
 			end)
 		end
 		function tab:Graph(c)
-			local f = card({ Title = c.Title }, 110)
+			local f = card({ Title = c.Title, Locked = c.Locked }, 110)
 			local out = label({ Position = UDim2.new(1, -94, 0, 12), Size = UDim2.fromOffset(80, 18), TextXAlignment = Enum.TextXAlignment.Right, Parent = f }, "Accent")
 			local area = new("Frame", { Position = UDim2.fromOffset(12, 40), Size = UDim2.new(1, -24, 0, 60), BackgroundTransparency = 1, Parent = f })
 			local bars, data = {}, {}
@@ -957,13 +1417,97 @@ function Library:CreateWindow(cfg)
 			f:SetAttribute("Search", "discord " .. string.lower(c.Name or ""))
 			f:SetAttribute("Title", "Discord")
 		end
-		function tab:Section(text)
+		function tab:Image(c)
+			local f = card({ Title = "" }, c.Height or 150)
+			local pic = new("ImageLabel", { Size = UDim2.new(1, -16, 1, -16), Position = UDim2.fromOffset(8, 8), BackgroundTransparency = 1,
+				Image = iconId(c.Image), ScaleType = Enum.ScaleType.Crop, Parent = f }, { corner(14) })
+			return pic
+		end
+		function tab:Console(c)
+			c = c or {}
+			local f = card({ Title = c.Title or "Consola" }, 200)
+			local out = new("ScrollingFrame", { Position = UDim2.fromOffset(12, 40), Size = UDim2.new(1, -24, 0, 112), BackgroundTransparency = 0.25,
+				ScrollBarThickness = 2, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = f }, {
+				corner(8), new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }),
+				new("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 4) }) })
+			paint(out, "BackgroundColor3", "Bg")
+			local input = new("TextBox", { Position = UDim2.fromOffset(12, 160), Size = UDim2.new(1, -24, 0, 30), BackgroundTransparency = 0.25,
+				Text = "", PlaceholderText = "$ escribe help", Font = Enum.Font.Code, TextSize = 13, ClearTextOnFocus = false,
+				TextXAlignment = Enum.TextXAlignment.Left, Parent = f }, { corner(8), new("UIPadding", { PaddingLeft = UDim.new(0, 8) }) })
+			paint(input, "BackgroundColor3", "Bg")
+			paint(input, "TextColor3", "Text")
+			paint(input, "PlaceholderColor3", "Sub")
+			local api, lines = {}, {}
+			function api:Log(text)
+				local line = new("TextLabel", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
+					Font = Enum.Font.Code, TextSize = 13, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
+					LayoutOrder = (lines[#lines] and lines[#lines].LayoutOrder or 0) + 1, Text = tostring(text), Parent = out })
+				paint(line, "TextColor3", "Accent")
+				table.insert(lines, line)
+				if #lines > 60 then table.remove(lines, 1):Destroy() end
+				task.defer(function() out.CanvasPosition = Vector2.new(0, 1e5) end)
+			end
+			function api:Clear()
+				for _, line in ipairs(lines) do line:Destroy() end
+				table.clear(lines)
+			end
+			local builtIn = {
+				help = function()
+					local names = { "help", "clear", "themes", "theme <nombre>", "fps" }
+					for name in pairs(W.Commands) do table.insert(names, name) end
+					return table.concat(names, ", ")
+				end,
+				clear = function() api:Clear() end,
+				themes = function()
+					local names = {}
+					for name in pairs(Library.Themes) do table.insert(names, name) end
+					table.sort(names)
+					return table.concat(names, ", ")
+				end,
+				theme = function(name)
+					if not Library.Themes[name] then return "tema no encontrado" end
+					W:SetTheme(name)
+					if W.SyncStyle then W.SyncStyle() end
+					return "tema: " .. name
+				end,
+				fps = function() return tostring(W.FPS or 0) .. " FPS" end,
+			}
+			input.FocusLost:Connect(function(enter)
+				if not enter or input.Text == "" then return end
+				local name, args = string.match(input.Text, "^(%S+)%s*(.*)$")
+				input.Text = ""
+				if not name then return end
+				api:Log("$ " .. name .. " " .. args)
+				local fn = W.Commands[name] or builtIn[name]
+				if not fn then return api:Log("comando no encontrado") end
+				local ok, result = pcall(fn, args)
+				if not ok then api:Log("error al ejecutar") elseif result then api:Log(result) end
+			end)
+			api:Log("ObsidianUI " .. Library.Version .. " — escribe help")
+			return api
+		end
+		function tab:Section(text, options2)
 			count = count + 1
-			local l = label({ Size = UDim2.new(1, 0, 0, 22), Text = text, Font = Enum.Font.Ubuntu, LayoutOrder = count, Parent = page }, "Accent")
-			l:SetAttribute("Search", string.lower(text))
+			local head = new("TextButton", { Text = "", Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1, LayoutOrder = count, Parent = page })
+			head:SetAttribute("Search", string.lower(text))
+			label({ Size = UDim2.new(1, -30, 1, 0), Text = text, Parent = head }, "Accent")
+			local arrow = image(head, "chevron-down", 14, UDim2.new(1, -12, 0.5, 0), "Sub")
+			local own = { items = {}, closed = false }
+			section = own
+			function own:SetOpen(value)
+				own.closed = not value
+				tween(arrow, 0.25, { Rotation = value and 0 or -90 })
+				for _, f in ipairs(own.items) do
+					f:SetAttribute("Collapsed", (not value) or nil)
+					f.Visible = value
+				end
+			end
+			head.Activated:Connect(function() own:SetOpen(own.closed) end)
+			if options2 and options2.Open == false then own:SetOpen(false) end
+			return own
 		end
 		function tab:Paragraph(c)
-			local f = card({ Title = c.Title }, 80)
+			local f = card({ Title = c.Title, Locked = c.Locked }, 80)
 			label({ Position = UDim2.fromOffset(14, 36), Size = UDim2.new(1, -28, 0, 38), Text = c.Content or "",
 				TextSize = 12, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Parent = f }, "Sub")
 			f:SetAttribute("Search", string.lower((c.Title or "") .. " " .. (c.Content or "")))
@@ -1047,7 +1591,7 @@ function Library:CreateWindow(cfg)
 				if waiting then
 					waiting = false
 					api:Set(i.KeyCode)
-				elseif not busy and i.KeyCode == api:Get() and c.Callback then
+				elseif not busy and not f:GetAttribute("Locked") and i.KeyCode == api:Get() and c.Callback then
 					task.spawn(c.Callback, i.KeyCode)
 				end
 			end)
@@ -1077,7 +1621,7 @@ function Library:CreateWindow(cfg)
 				tween(f, 0.35, { Size = UDim2.new(1, 0, 0, isOpen and 60 + list.Size.Y.Offset or 50) })
 				tween(arrow, 0.35, { Rotation = isOpen and 180 or 0 })
 			end
-			for _, v in ipairs(values) do
+			local function addOption(v)
 				local b = new("TextButton", { Text = "", Size = UDim2.new(1, -6, 0, 30), BackgroundTransparency = 0.7, Parent = list }, { corner(14) })
 				paint(b, "BackgroundColor3", "Bg")
 				label({ Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -20, 1, 0), Text = v, TextSize = 13, Parent = b })
@@ -1096,6 +1640,17 @@ function Library:CreateWindow(cfg)
 					end
 				end)
 			end
+			function api:SetValues(list2)
+				values = list2
+				for _, b in pairs(options) do b:Destroy() end
+				table.clear(options)
+				for _, v in ipairs(values) do addOption(v) end
+				list.Size = UDim2.new(1, -20, 0, math.min(#values * 34, 170))
+				list.CanvasSize = UDim2.fromOffset(0, #values * 34)
+				if isOpen then f.Size = UDim2.new(1, 0, 0, 60 + list.Size.Y.Offset) end
+				api:Set(api:Get(), true)
+			end
+			for _, v in ipairs(values) do addOption(v) end
 			api:Set(api:Get(), true)
 			hit.Activated:Connect(toggle)
 			return api
@@ -1172,8 +1727,14 @@ function Library:CreateWindow(cfg)
 	function W:SetTheme(name)
 		local t = Library.Themes[name]
 		if not t then return end
+		local previous = Library.Themes[S.Theme] or {}
 		S.Theme = name
 		T = table.clone(t)
+		for _, k in ipairs(META_KEYS) do
+			local value = t[k]
+			if value == nil and previous[k] ~= nil then value = defaults[k] end
+			if value ~= nil then W:Set(k, value) end
+		end
 		repaint()
 	end
 	function W:SetColor(key, color)
@@ -1188,8 +1749,8 @@ function Library:CreateWindow(cfg)
 		elseif key == "Scale" and open then tween(scale, 0.3, { Scale = targetScale() })
 		elseif key == "Background" then buildBackground()
 		elseif key == "BorderWidth" then stroke.Thickness = value
-		elseif key == "Blur" then tween(blur, 0.3, { Size = (value and open) and S.BlurSize or 0 })
-		elseif key == "BlurSize" then tween(blur, 0.2, { Size = (S.Blur and open) and value or 0 })
+		elseif key == "Blur" then tween(blur, 0.3, { Size = (value and open and not W.Saving) and S.BlurSize or 0 })
+		elseif key == "BlurSize" then tween(blur, 0.2, { Size = (S.Blur and open and not W.Saving) and value or 0 })
 		elseif key == "GradientAngle" then
 			for g, base in pairs(grads) do g.Rotation = (base + value) % 360 end
 		elseif key == "BgAngle" then bgGradient.Rotation = value
@@ -1199,19 +1760,35 @@ function Library:CreateWindow(cfg)
 			end
 		elseif key == "StrokeTransparency" then
 			for stroke, base in pairs(strokes) do stroke.Transparency = strokeAlpha(base) end
+		elseif key == "BgImage" or key == "BgImageTransparency" or key == "BgImageMode" then applyImage()
+		elseif key == "Language" then translateAll()
+		elseif key == "PowerSave" then
+			W.SetSaving(value == "Siempre")
 		elseif key == "Font" then
 			for _, l in ipairs(texts) do l.Font = Enum.Font[value] end
+			for _, d in ipairs(gui:GetDescendants()) do
+				if d:IsA("TextButton") or d:IsA("TextBox") then d.Font = Enum.Font[value] end
+			end
 		elseif key == "NotifyPosition" then placeToasts()
 		elseif key == "HUD" then W:ShowHUD(value)
-		elseif key == "Glow" then W.GlowFrame.Visible = value
+		elseif key == "Glow" then W.GlowFrame.Visible = value and not W.Saving
 		elseif key == "Fullscreen" then
 			root.Position = UDim2.fromScale(0.5, 0.5)
+			home = root.Position
 			if open then scale.Scale = targetScale() end
 		end
 	end
 	function W:ExportConfig()
 		local data = { version = 3, settings = S, colors = {}, flags = {} }
-		for k, v in pairs(T) do data.colors[k] = v:ToHex() end
+		for _, k in ipairs(COLOR_KEYS) do data.colors[k] = T[k]:ToHex() end
+		data.custom = {}
+		for name in pairs(W.CustomThemes) do
+			local t, saved = Library.Themes[name], {}
+			for _, k in ipairs(COLOR_KEYS) do saved[k] = "#" .. t[k]:ToHex() end
+			for _, k in ipairs(META_KEYS) do saved[k] = t[k] end
+			saved.Terminal = t.Terminal
+			data.custom[name] = saved
+		end
 		for k, api in pairs(W.Flags) do
 			local v = api:Get()
 			if typeof(v) == "Color3" then v = { hex = v:ToHex() }
@@ -1233,6 +1810,16 @@ function Library:CreateWindow(cfg)
 			end
 		end
 		if data.version ~= 3 then return true end
+		if type(data.custom) == "table" then
+			local n = 0
+			for name, def in pairs(data.custom) do
+				if n < 30 and type(name) == "string" and type(def) == "table" and (not Library.Themes[name] or W.CustomThemes[name]) then
+					if not Enum.Font:FromName(tostring(def.Font)) then def.Font = nil end
+					if type(def.Radius) ~= "number" then def.Radius = nil end
+					if pcall(Library.AddTheme, Library, name, def) then W.CustomThemes[name], n = true, n + 1 end
+				end
+			end
+		end
 		if type(data.settings) == "table" then
 			for k, v in pairs(data.settings) do
 				-- solo ajustes conocidos, del tipo correcto y dentro de rango
@@ -1245,7 +1832,7 @@ function Library:CreateWindow(cfg)
 		end
 		if type(data.colors) == "table" then
 			for k, v in pairs(data.colors) do
-				if T[k] then pcall(function() T[k] = Color3.fromHex(v) end) end
+				if table.find(COLOR_KEYS, k) then pcall(function() T[k] = Color3.fromHex(v) end) end
 			end
 			if not data.colors.AccentMid then T.AccentMid = T.Accent:Lerp(T.Accent2, 0.5) end
 			if not data.colors.Bg2 then T.Bg2 = T.Bg:Lerp(T.Card, 0.5) end
@@ -1256,11 +1843,22 @@ function Library:CreateWindow(cfg)
 	end
 
 	function W:ResetStyle()
-		W:SetTheme(defaults.Theme)
 		for k, v in pairs(defaults) do
 			if k ~= "Theme" then W:Set(k, v) end
 		end
+		W:SetTheme(defaults.Theme)
 		if W.SyncStyle then W.SyncStyle() end
+	end
+
+	function W:AddCommand(name, fn) W.Commands[name] = fn end
+
+	function W:ChangelogTab()
+		local tab = W:Tab({ Title = "Novedades", Icon = "bell", Badge = Library.Version })
+		local heading = "Qué hay de nuevo en la versión " .. Library.Version
+		EN[heading] = "What's new in version " .. Library.Version
+		tab:Section(heading)
+		for _, entry in ipairs(Library.Changelog) do tab:Paragraph({ Title = entry[1], Content = entry[2] }) end
+		return tab
 	end
 
 	function W:SettingsTab()
@@ -1275,9 +1873,15 @@ function Library:CreateWindow(cfg)
 			for k, p in pairs(pickers) do p:Set(T[k], true) end
 		end })
 		tab:Section("Colores")
-		tab:Dropdown({ Title = "Tema", Values = names, Value = S.Theme, Callback = function(v)
+		local function themeNames()
+			local list = {}
+			for name in pairs(Library.Themes) do table.insert(list, name) end
+			table.sort(list)
+			return list
+		end
+		controls.Theme = tab:Dropdown({ Title = "Tema", Values = themeNames(), Value = S.Theme, Callback = function(v)
 			W:SetTheme(v)
-			for k, p in pairs(pickers) do p:Set(T[k], true) end
+			W.SyncStyle()
 		end })
 		for _, item in ipairs({ { "Accent", "Color principal" }, { "AccentMid", "Color intermedio" }, { "Accent2", "Color secundario" },
 			{ "Bg", "Fondo" }, { "Bg2", "Fondo (segundo color)" },
@@ -1291,7 +1895,7 @@ function Library:CreateWindow(cfg)
 		local function range(title, key, min, max, step)
 			controls[key] = tab:Slider({ Title = title, Min = min, Max = max, Step = step, Value = S[key], Callback = function(v) W:Set(key, v) end })
 		end
-		choice("Fondo animado", "Background", { "Resplandor", "Particulas", "Lluvia", "Ninguno" })
+		choice("Fondo animado", "Background", { "Resplandor", "Particulas", "Lluvia", "Matrix", "Ninguno" })
 		choice("Borde animado", "Border", { "Flujo", "Pulso", "Arcoiris", "Fijo" })
 		range("Grosor del borde", "BorderWidth", 0, 5, 0.2)
 		range("Transparencia", "Transparency", 0, 0.6, 0.02)
@@ -1300,7 +1904,7 @@ function Library:CreateWindow(cfg)
 		range("Ángulo de degradados", "GradientAngle", 0, 360, 5)
 		range("Ángulo del fondo", "BgAngle", 0, 360, 5)
 		range("Nivel de desenfoque", "BlurSize", 0, 30, 1)
-		range("Redondez", "Radius", 8, 40, 1)
+		range("Redondez", "Radius", 0, 40, 1)
 		range("Velocidad", "Speed", 0.4, 2.5, 0.1)
 		range("Tamaño", "Scale", 0.6, 1.3, 0.05)
 		controls.Fullscreen = tab:Toggle({ Title = "Pantalla completa", Value = S.Fullscreen, Callback = function(v) W:Set("Fullscreen", v) end })
@@ -1312,7 +1916,47 @@ function Library:CreateWindow(cfg)
 			Callback = function(v) W:Set("LoadingScreen", v) end })
 		choice("Fuente", "Font", { "Gotham", "BuilderSans", "Ubuntu", "Nunito", "Arcade", "SciFi" })
 		choice("Notificaciones", "NotifyPosition", { "Abajo derecha", "Abajo izquierda", "Abajo centro", "Arriba derecha", "Arriba izquierda", "Arriba centro" })
+		tab:Section("Imagen de fondo")
+		controls.BgImage = tab:Input({ Title = "ID de imagen", Placeholder = "Vacío = sin imagen", Value = S.BgImage,
+			Callback = function(v) W:Set("BgImage", v) end })
+		range("Transparencia de imagen", "BgImageTransparency", 0, 1, 0.05)
+		choice("Ajuste de imagen", "BgImageMode", { "Rellenar", "Ajustar", "Estirar", "Mosaico" })
+
+		tab:Section("Animaciones del menú")
+		local anims = { "Zoom", "Abajo", "Arriba", "Izquierda", "Derecha", "CRT", "Giro", "Instantánea" }
+		choice("Al abrir", "OpenAnim", anims)
+		choice("Al cerrar", "CloseAnim", anims)
+		tab:Button({ Title = "Probar animaciones", Callback = function()
+			W:SetOpen(false)
+			task.delay(1.2, function() W:SetOpen(true) end)
+		end })
+
+		tab:Section("Crea tu tema")
+		local themeName = tab:Input({ Title = "Nombre del tema", Placeholder = "Mi tema" })
+		tab:Button({ Title = "Guardar con mis colores", Desc = "Usa Guardar ajustes para conservarlo", Callback = function()
+			local name = themeName:Get()
+			if name == "" or #name > 30 or (Library.Themes[name] and not W.CustomThemes[name]) then
+				W:Notify({ Title = "Elige otro nombre", Type = "aviso" })
+				return
+			end
+			local def = {}
+			for _, k in ipairs(COLOR_KEYS) do def[k] = T[k] end
+			for _, k in ipairs(META_KEYS) do def[k] = S[k] end
+			def.Terminal = T.Terminal
+			Library:AddTheme(name, def)
+			W.CustomThemes[name] = true
+			S.Theme = name
+			W.SyncStyle()
+			W:Notify({ Title = "Tema creado", Content = name, Type = "ok" })
+		end })
+
+		tab:Section("Sistema")
+		choice("Idioma", "Language", { "Español", "English" })
+		choice("Modo ahorro", "PowerSave", { "Auto", "Siempre", "Nunca" })
+		tab:Button({ Title = "Ver historial", Icon = "bell", Callback = function() W:ShowHistory() end })
+
 		W.SyncStyle = function()
+			controls.Theme:SetValues(themeNames())
 			for key, control in pairs(controls) do control:Set(S[key], true) end
 			for key, picker in pairs(pickers) do picker:Set(T[key], true) end
 		end
@@ -1360,6 +2004,28 @@ function Library:CreateWindow(cfg)
 	connect(UIS.InputBegan, follow)
 	W.GlowFrame = glow
 
+	-- Modo ahorro: apaga lo pesado
+	W.Saving = false
+	local slow, fast = 0, 0
+	function W.SetSaving(value)
+		W.Saving = value
+		layer.Visible = not value
+		glow.Visible = S.Glow and not value
+		tween(blur, 0.3, { Size = (open and S.Blur and not value) and S.BlurSize or 0 })
+	end
+	function W.CheckPower()
+		if S.PowerSave ~= "Auto" then return end
+		slow = W.FPS < 30 and slow + 1 or 0
+		fast = W.FPS > 50 and fast + 1 or 0
+		if not W.Saving and slow >= 6 then
+			W.SetSaving(true)
+			W:Notify({ Title = "Ahorro activado", Type = "aviso" })
+		elseif W.Saving and fast >= 16 then
+			W.SetSaving(false)
+		end
+	end
+	if S.PowerSave == "Siempre" then W.SetSaving(true) end
+
 	-- Marcador flotante: FPS, ping y hora
 	local hud = new("Frame", { Size = UDim2.fromOffset(230, 30), Position = UDim2.fromOffset(12, 60), BackgroundTransparency = 0.15, Active = true, Parent = gui })
 	paint(hud, "BackgroundColor3", "Bg")
@@ -1378,6 +2044,7 @@ function Library:CreateWindow(cfg)
 			W.FPS = math.floor(frames / elapsed + 0.5)
 			hudText.Text = string.format("%d FPS   %d ms   %s", W.FPS, math.floor(player:GetNetworkPing() * 1000), os.date("%H:%M"))
 			frames, elapsed = 0, 0
+			W.CheckPower()
 		end
 	end)
 	function W:ShowHUD(v) hud.Visible = v end
@@ -1420,6 +2087,8 @@ function Library:CreateWindow(cfg)
 		if not open then W:SetOpen(true) end
 		search.Text = ""
 		select(t)
+		c:SetAttribute("Collapsed", nil)
+		c.Visible = true
 		task.defer(function()
 			t.Page.CanvasPosition = Vector2.new(0, math.max(c.AbsolutePosition.Y - t.Page.AbsolutePosition.Y + t.Page.CanvasPosition.Y, 0))
 		end)
@@ -1473,6 +2142,35 @@ function Library:CreateWindow(cfg)
 	connect(UIS.InputBegan, function(i)
 		if i.KeyCode == Enum.KeyCode.K and UIS:IsKeyDown(Enum.KeyCode.LeftControl) then W:Palette() end
 	end)
+
+	-- Historial de notificaciones
+	local historyView
+	function W:ShowHistory()
+		if W.Locked then return end
+		if historyView then historyView:Destroy() historyView = nil return end
+		historyView = new("TextButton", { Text = "", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(), BackgroundTransparency = 0.5, ZIndex = 20, Parent = gui })
+		historyView.Activated:Connect(function() historyView:Destroy() historyView = nil end)
+		local box = new("Frame", { Size = UDim2.new(0.9, 0, 0, 280), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Active = true, Parent = historyView }, {
+			new("UISizeConstraint", { MaxSize = Vector2.new(400, 280) }) })
+		paint(box, "BackgroundColor3", "Bg")
+		round(box, -6)
+		glassStroke(box, 0.4)
+		label({ Position = UDim2.fromOffset(16, 10), Size = UDim2.new(1, -32, 0, 24), Text = "Historial de notificaciones", TextSize = 16, Parent = box })
+		local list = new("ScrollingFrame", { Position = UDim2.fromOffset(10, 42), Size = UDim2.new(1, -20, 1, -52), BackgroundTransparency = 1,
+			ScrollBarThickness = 2, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = box }, {
+			new("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }) })
+		if #W.History == 0 then
+			label({ Size = UDim2.new(1, 0, 0, 30), Text = "Todavía no hay notificaciones", Parent = list }, "Sub")
+		end
+		for i, item in ipairs(W.History) do
+			local row2 = new("Frame", { Size = UDim2.new(1, -6, 0, 42), BackgroundTransparency = 0.5, LayoutOrder = i, Parent = list }, { corner(14) })
+			paint(row2, "BackgroundColor3", "Card")
+			label({ Position = UDim2.fromOffset(10, 4), Size = UDim2.new(1, -70, 0, 18), Text = item.Title, Parent = row2 })
+			label({ Position = UDim2.fromOffset(10, 22), Size = UDim2.new(1, -20, 0, 16), Text = item.Content, TextSize = 12, Parent = row2 }, "Sub")
+			label({ Position = UDim2.new(1, -56, 0, 4), Size = UDim2.fromOffset(46, 18), Text = item.Time, TextSize = 12,
+				TextXAlignment = Enum.TextXAlignment.Right, Parent = row2 }, "Sub")
+		end
+	end
 
 	-- Menú rápido flotante en abanico
 	local fab = new("TextButton", { Text = "", Size = UDim2.fromOffset(42, 42), Position = UDim2.fromOffset(-50, 0),
@@ -1560,6 +2258,8 @@ function Library:CreateWindow(cfg)
 	W:QuickAction({ Icon = "search", Callback = function() W:Palette() end })
 	W:QuickAction({ Icon = "house", Callback = function() W:SetOpen(true) end })
 
+	W:QuickAction({ Icon = "bell", Callback = function() W:ShowHistory() end })
+
 	-- Confeti para celebrar
 	function W:Confetti()
 		sound("rbxasset://sounds/electronicpingshort.wav", 1.2)
@@ -1600,6 +2300,10 @@ function Library:CreateWindow(cfg)
 	local clock = 0
 	connect(RunService.RenderStepped, function(dt)
 		if not root.Visible then return end
+		if W.Saving then
+			strokeGrad.Color, strokeGrad.Rotation, stroke.Transparency = borderSequence, 45, 0
+			return
+		end
 		clock = clock + dt * S.Speed
 		local mode = S.Border
 		if mode == "Arcoiris" then
@@ -1620,6 +2324,8 @@ function Library:CreateWindow(cfg)
 			elseif a.mode == "Aurora" then
 				a.f.Position = UDim2.fromScale(0.5 + math.sin(p) * 0.25, a.y + math.cos(p * 0.6) * 0.15)
 				a.f.Rotation = math.sin(p * 0.7) * 18
+			elseif a.mode == "Matrix" then
+				a.f.Position = UDim2.fromScale(a.x, (a.y + clock * a.v * 0.18) % 1.6 - 0.3)
 			elseif a.mode == "Lluvia" then
 				a.f.Position = UDim2.fromScale(a.x, (a.y + clock * a.v * 0.35) % 1.1 - 0.05)
 			else
@@ -1637,6 +2343,8 @@ function Library:CreateWindow(cfg)
 		end
 		local options = table.clone(cfg.KeySystem)
 		options.Title = options.Title or cfg.Title
+		options.Colors, options.Font, options.Language = T, S.Font, S.Language
+		options.OnClose = function() W:Destroy() end
 		options.OnSuccess = function()
 			W.Locked = false
 			W:SetOpen(true)
@@ -1648,9 +2356,11 @@ function Library:CreateWindow(cfg)
 		enter()
 	else
 		local options = type(cfg.Loading) == "table" and table.clone(cfg.Loading) or {}
+		options.Language = options.Language or S.Language
 		options.Title = options.Title or cfg.Title
 		options.Logo = options.Logo or cfg.Logo
 		options.Theme = options.Theme or S.Theme
+		if options.Theme == S.Theme then options.Colors, options.Font = T, S.Font end
 		options.GradientAngle = options.GradientAngle or S.GradientAngle
 		W.Loading = Library:Loading(options)
 		task.spawn(function()
