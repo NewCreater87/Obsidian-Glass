@@ -87,8 +87,10 @@ function Library:AddTheme(name, def)
 	return t
 end
 
-Library.Version = "2.1"
+Library.Version = "2.3"
 Library.Changelog = {
+	{ "Pantalla de carga personalizable", "Textos, consejos, fondo y comunidad." },
+	{ "Consola de errores", "Mira el Output dentro del menú." },
 	{ "Idiomas", "Interfaz en español e inglés." },
 	{ "Secciones y candados", "Pliega secciones y bloquea funciones." },
 	{ "Historial y ahorro", "Revisa avisos y cuida los FPS." },
@@ -103,6 +105,15 @@ Library.Changelog = {
 
 -- ===== IDIOMAS =====
 local EN = {
+	["Pantalla de carga personalizable"] = "Customizable loading screen",
+	["Textos, consejos, fondo y comunidad."] = "Texts, tips, background and community.",
+	["Continuar"] = "Continue",
+	["Listo"] = "Ready",
+	["Consola de errores"] = "Error console",
+	["Mira el Output dentro del menú."] = "See Output inside the menu.",
+	["Salida del juego"] = "Game output",
+	["Copiar registro"] = "Copy log",
+	["Limpiar consola"] = "Clear console",
 	["Buscar"] = "Search",
 	["Aviso"] = "Notice",
 	["¿Qué quieres hacer?"] = "What do you want to do?",
@@ -351,8 +362,18 @@ function Library:Loading(o)
 		local _, g = softGlow(back, i == 1 and T.Accent or T.Accent2, 0.11)
 		glows[i] = g
 	end
-	local fit = math.clamp(workspace.CurrentCamera.ViewportSize.Y / 360, 0.8, 2)
-	local center = new("Frame", { Size = UDim2.fromOffset(320, 300), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5),
+	local discord = type(o.Discord) == "table" and o.Discord.Link and o.Discord.Link ~= "" and o.Discord or nil
+	local extraLines = o.Lines or {}
+	local height = 284 + math.min(#extraLines, 3) * 20 + ((o.Tips and #o.Tips > 0) and 24 or 0) + (discord and 140 or 0)
+	height = math.max(height, 300)
+	if o.Background then
+		local id = tostring(o.Background)
+		if string.match(id, "^%d+$") then id = "rbxassetid://" .. id end
+		new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = id, ImageTransparency = o.BackgroundTransparency or 0.55,
+			ScaleType = Enum.ScaleType.Crop, Parent = back })
+	end
+	local fit = math.clamp(workspace.CurrentCamera.ViewportSize.Y / (height + 40), 0.6, 2)
+	local center = new("Frame", { Size = UDim2.fromOffset(320, height), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundTransparency = 1, Parent = back })
 	local zoom = new("UIScale", { Scale = fit * 0.8, Parent = center })
 	local function gradient(p, rot)
@@ -442,6 +463,62 @@ function Library:Loading(o)
 	gradient(fill)
 	local status = text(260, 18, "Cargando...", 12, T.Sub, Enum.Font.Ubuntu)
 
+	-- Textos propios, consejos y comunidad
+	local font = Enum.Font[o.Font or T.Font or "Ubuntu"]
+	local y = 284
+	for i = 1, math.min(#extraLines, 3) do
+		text(y, 18, tostring(extraLines[i]), 13, T.Text, Enum.Font.Ubuntu)
+		y = y + 20
+	end
+	local tip
+	if o.Tips and #o.Tips > 0 then
+		tip = text(y + 2, 18, tostring(o.Tips[1]), 12, T.Sub, Enum.Font.Ubuntu)
+		y = y + 24
+	end
+	if o.Footer then
+		new("TextLabel", { Size = UDim2.new(1, -20, 0, 18), Position = UDim2.new(0, 10, 1, -28), BackgroundTransparency = 1,
+			Text = tostring(o.Footer), TextSize = 12, TextColor3 = T.Sub, Font = font, Parent = back })
+	end
+	local continued = false
+	if discord then
+		local box = new("Frame", { Size = UDim2.fromOffset(320, 128), Position = UDim2.fromOffset(0, y + 8), BackgroundColor3 = T.Card,
+			BackgroundTransparency = 0.25, Parent = center }, { corner(18) })
+		local pic = new("Frame", { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(10, 10), BackgroundColor3 = Color3.fromRGB(88, 101, 242), Parent = box }, { corner(14) })
+		if discord.Logo then
+			local id = tostring(discord.Logo)
+			if string.match(id, "^%d+$") then id = "rbxassetid://" .. id end
+			pic.BackgroundTransparency = 1
+			new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = id, ScaleType = Enum.ScaleType.Fit, Parent = pic }, { corner(14) })
+		else
+			-- icono genérico de chat; sube el logo oficial si lo quieres
+			new("Frame", { Size = UDim2.fromOffset(26, 18), Position = UDim2.fromOffset(9, 11), BackgroundColor3 = Color3.new(1, 1, 1), Parent = pic }, { corner(7) })
+			new("Frame", { Size = UDim2.fromOffset(9, 9), Position = UDim2.fromOffset(13, 23), Rotation = 45, BackgroundColor3 = Color3.new(1, 1, 1), Parent = pic }, { corner(2) })
+		end
+		local function line(class, x, ly, w, h, props)
+			props.Position, props.Size, props.Font, props.Parent = UDim2.fromOffset(x, ly), UDim2.fromOffset(w, h), font, box
+			props.TextColor3 = props.TextColor3 or T.Text
+			return new(class, props)
+		end
+		local left = Enum.TextXAlignment.Left
+		line("TextLabel", 64, 12, 246, 20, { Text = discord.Name or "Discord", TextSize = 16, TextXAlignment = left, BackgroundTransparency = 1 })
+		line("TextLabel", 64, 34, 246, 16, { Text = discord.Header or "Visit our community", TextSize = 12, TextColor3 = T.Sub,
+			TextXAlignment = left, BackgroundTransparency = 1 })
+		local link = line("TextBox", 10, 60, 300, 24, { Text = discord.Link, TextSize = 12, TextEditable = false, ClearTextOnFocus = false,
+			ClipsDescendants = true, BackgroundColor3 = T.Bg })
+		corner(12).Parent = link
+		local skip = line("TextButton", 163, 90, 147, 30, { Text = "Skip", TextSize = 13, BackgroundColor3 = T.Bg })
+		corner(12).Parent = skip
+		skip.Activated:Connect(function() continued = true end)
+		local copy = line("TextButton", 10, 90, 147, 30, { Text = "Copy link", TextSize = 12, BackgroundColor3 = T.Accent, TextColor3 = T.Bg })
+		corner(12).Parent = copy
+		copy.Activated:Connect(function()
+			-- Roblox no copia solo: se selecciona el link para copiarlo a mano
+			link:CaptureFocus()
+			link.SelectionStart = 1
+			link.CursorPosition = #link.Text + 1
+		end)
+	end
+
 	local api = {}
 	local done = Instance.new("BindableEvent")
 	local target, shown, clock, finished, connection = 0, 0, 0, false, nil
@@ -450,15 +527,23 @@ function Library:Loading(o)
 	function api:Finish()
 		if finished then return end
 		finished, target = true, 1
+		status.Text = "Listo"
 		task.spawn(function()
 			task.wait(0.45)
+			if discord then
+				-- se cierra con Skip, o sola pasado un tiempo
+				local deadline = os.clock() + (o.Hold or 15)
+				while not continued and os.clock() < deadline do task.wait(0.1) end
+			else
+				task.wait(o.Hold or 0)
+			end
 			TweenService:Create(zoom, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = fit * 1.2 }):Play()
 			local items = back:GetDescendants()
 			table.insert(items, back)
 			for _, x in ipairs(items) do
 				local goal = {}
 				if x:IsA("GuiObject") then goal.BackgroundTransparency = 1 end
-				if x:IsA("TextLabel") then goal.TextTransparency = 1 end
+				if x:IsA("TextLabel") or x:IsA("TextButton") or x:IsA("TextBox") then goal.TextTransparency = 1 end
 				if x:IsA("ImageLabel") then goal.ImageTransparency = 1 end
 				if x:IsA("UIStroke") then goal.Transparency = 1 end
 				if next(goal) then TweenService:Create(x, TweenInfo.new(0.45), goal):Play() end
@@ -484,6 +569,7 @@ function Library:Loading(o)
 			if target >= 1 then api:Finish() end
 		end
 		shown = shown + (target - shown) * math.min(dt * 10, 1)
+		if tip then tip.Text = tostring(o.Tips[math.floor(clock / 1.6) % #o.Tips + 1]) end
 		fill.Size = UDim2.fromScale(shown, 1)
 		shine.Offset = Vector2.new((clock * 0.8) % 2 - 1, 0)
 		for i, g in ipairs(glows) do g.Rotation = (i * 180 + 45 + math.sin(clock * 0.6) * 30) % 360 end
@@ -1425,27 +1511,33 @@ function Library:CreateWindow(cfg)
 		end
 		function tab:Console(c)
 			c = c or {}
-			local f = card({ Title = c.Title or "Consola" }, 200)
-			local out = new("ScrollingFrame", { Position = UDim2.fromOffset(12, 40), Size = UDim2.new(1, -24, 0, 112), BackgroundTransparency = 0.25,
+			local height = c.Height or 200
+			local f = card({ Title = c.Title or "Consola" }, height)
+			local out = new("ScrollingFrame", { Position = UDim2.fromOffset(12, 40), Size = UDim2.new(1, -24, 0, height - 88), BackgroundTransparency = 0.25,
 				ScrollBarThickness = 2, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = f }, {
 				corner(8), new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }),
 				new("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 4) }) })
 			paint(out, "BackgroundColor3", "Bg")
-			local input = new("TextBox", { Position = UDim2.fromOffset(12, 160), Size = UDim2.new(1, -24, 0, 30), BackgroundTransparency = 0.25,
+			local input = new("TextBox", { Position = UDim2.fromOffset(12, height - 40), Size = UDim2.new(1, -24, 0, 30), BackgroundTransparency = 0.25,
 				Text = "", PlaceholderText = "$ escribe help", Font = Enum.Font.Code, TextSize = 13, ClearTextOnFocus = false,
 				TextXAlignment = Enum.TextXAlignment.Left, Parent = f }, { corner(8), new("UIPadding", { PaddingLeft = UDim.new(0, 8) }) })
 			paint(input, "BackgroundColor3", "Bg")
 			paint(input, "TextColor3", "Text")
 			paint(input, "PlaceholderColor3", "Sub")
 			local api, lines = {}, {}
-			function api:Log(text)
+			function api:Log(text, color)
 				local line = new("TextLabel", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
 					Font = Enum.Font.Code, TextSize = 13, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
 					LayoutOrder = (lines[#lines] and lines[#lines].LayoutOrder or 0) + 1, Text = tostring(text), Parent = out })
-				paint(line, "TextColor3", "Accent")
+				if color then line.TextColor3 = color else paint(line, "TextColor3", "Accent") end
 				table.insert(lines, line)
 				if #lines > 60 then table.remove(lines, 1):Destroy() end
 				task.defer(function() out.CanvasPosition = Vector2.new(0, 1e5) end)
+			end
+			function api:GetText()
+				local all = {}
+				for _, line in ipairs(lines) do table.insert(all, line.Text) end
+				return table.concat(all, "\n")
 			end
 			function api:Clear()
 				for _, line in ipairs(lines) do line:Destroy() end
@@ -1484,6 +1576,22 @@ function Library:CreateWindow(cfg)
 				if not ok then api:Log("error al ejecutar") elseif result then api:Log(result) end
 			end)
 			api:Log("ObsidianUI " .. Library.Version .. " — escribe help")
+			-- Muestra la salida (Output) del cliente: prints, avisos y errores
+			if c.Capture then
+				local LogService = game:GetService("LogService")
+				local function add(message, kind)
+					if kind == Enum.MessageType.MessageError then
+						api:Log("[ERROR] " .. message, Color3.fromRGB(255, 90, 90))
+					elseif kind == Enum.MessageType.MessageWarning then
+						api:Log("[WARN] " .. message, Color3.fromRGB(255, 200, 70))
+					else
+						api:Log(message)
+					end
+				end
+				local history = LogService:GetLogHistory()
+				for i = math.max(#history - 39, 1), #history do add(history[i].message, history[i].messageType) end
+				connect(LogService.MessageOut, add)
+			end
 			return api
 		end
 		function tab:Section(text, options2)
@@ -1851,6 +1959,19 @@ function Library:CreateWindow(cfg)
 	end
 
 	function W:AddCommand(name, fn) W.Commands[name] = fn end
+
+	-- Categoría lista con consola de errores
+	function W:ConsoleTab()
+		local tab = W:Tab({ Title = "Consola", Icon = "info" })
+		local console = tab:Console({ Title = "Salida del juego", Capture = true, Height = 260 })
+		local copy = tab:Input({ Title = "Copia manual", Placeholder = "Aparece al copiar" })
+		tab:Button({ Title = "Copiar registro", Callback = function()
+			copy:Set(console:GetText(), true)
+			W:Notify({ Title = "Cópiala a mano", Content = "Está en el cuadro Copia manual." })
+		end })
+		tab:Button({ Title = "Limpiar consola", Callback = function() console:Clear() end })
+		return console
+	end
 
 	function W:ChangelogTab()
 		local tab = W:Tab({ Title = "Novedades", Icon = "bell", Badge = Library.Version })
